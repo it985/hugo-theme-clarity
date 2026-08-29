@@ -1,0 +1,15 @@
+{{- /*
+  Regular pages in params.mainSections (default posts).
+  Returns a page collection. Usage:
+    {{ $pages := partial "main-section-pages.html" . }}
+*/ -}}
+{{- $main := .Site.Params.mainSections | default (slice "posts") -}}
+{{- $pages := where .Site.RegularPages "Section" "in" $main -}}
+{{- if not $pages -}}
+  {{- $pages = where .Site.RegularPages "Type" "in" $main -}}
+{{- end -}}
+{{- if not $pages -}}
+  {{- $pages = where .Site.RegularPages "Section" "eq" "posts" -}}
+{{- end -}}
+{{- $pages = where $pages "Draft" "eq" false -}}
+{{- return $pages -}}

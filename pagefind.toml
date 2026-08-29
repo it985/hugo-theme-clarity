@@ -1,0 +1,4 @@
+# https://pagefind.app/docs/config-options/
+site = "public"
+glob = "**/archives/**/*.html"
+# Prefer elements marked data-pagefind-body on each page.

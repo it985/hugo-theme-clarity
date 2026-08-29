@@ -1,0 +1,87 @@
+{{ define "main" }}
+  {{- $cfg := .Site.Params.album | default dict -}}
+  {{- $initial := int ($cfg.photoInitial | default ($cfg.initial | default 9)) -}}
+  {{- if lt $initial 1 }}{{ $initial = 1 }}{{ end -}}
+  {{- $batch := int ($cfg.photoBatchSize | default ($cfg.batchSize | default 12)) -}}
+  {{- if lt $batch 1 }}{{ $batch = 12 }}{{ end -}}
+  {{- $cols := int ($cfg.photoColumns | default ($cfg.columns | default 3)) -}}
+  {{- if lt $cols 1 }}{{ $cols = 3 }}{{ end -}}
+  {{- if gt $cols 4 }}{{ $cols = 4 }}{{ end -}}
+
+  <header class="page-banner album-banner">
+    <p class="album-back"><a href="{{ partial "href.html" "/album" }}">← 返回相册</a></p>
+    <h1 class="text-creative">{{ .Title }}</h1>
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    <div class="album-info">
+      {{ with .Date }}<span>{{ partial "icon.html" "clock" }} {{ .Format "2006-01-02" }}</span>{{ end }}
+      {{ with .Params.location }}<span>{{ partial "icon.html" "map-pin" }} {{ . }}</span>{{ end }}
+      {{ with .Params.tags }}
+        {{ range . }}<span class="tag">{{ partial "icon.html" "tag" }} {{ . }}</span>{{ end }}
+      {{ end }}
+    </div>
+  </header>
+
+  {{ with .Content }}
+    <article class="article album-body">{{ . }}</article>
+  {{ end }}
+
+  {{- $rawImgs := .Params.images | default slice -}}
+  {{- if and (eq (len $rawImgs) 0) .Params.cover -}}
+    {{- $rawImgs = slice .Params.cover -}}
+  {{- end -}}
+
+  {{- $photos := slice -}}
+  {{- range $rawImgs -}}
+    {{- $src := "" -}}
+    {{- $caption := "" -}}
+    {{- $alt := "" -}}
+    {{- if reflect.IsMap . -}}
+      {{- $src = partial "safe-url.html" (.src | default (.url | default (.link | default ""))) -}}
+      {{- $caption = .caption | default (.title | default "") -}}
+      {{- $alt = .alt | default $caption -}}
+    {{- else -}}
+      {{- $src = partial "safe-url.html" (printf "%s" .) -}}
+    {{- end -}}
+        {{- if $src -}}
+      {{- $row := dict "src" $src -}}
+      {{- with $caption }}{{ $row = merge $row (dict "caption" .) }}{{ end -}}
+      {{- with $alt }}{{ $row = merge $row (dict "alt" .) }}{{ end -}}
+      {{- $photos = $photos | append $row -}}
+    {{- end -}}
+  {{- end -}}
+
+  <section class="album-detail" data-pagefind-ignore="all">
+    {{- if eq (len $photos) 0 -}}
+      <p class="talk-empty">此相册还没有图片，请在 front matter 设置 <code>images</code> 或 <code>cover</code>。</p>
+    {{- else -}}
+      <div id="album-photos-root"
+        class="album-photos-root"
+        data-initial="{{ $initial }}"
+        data-batch="{{ $batch }}"
+        style="--album-cols: {{ $cols }}">
+        {{- $pj := $photos | jsonify -}}
+        <script type="application/json" id="album-photos-payload">{{ replace $pj "<" "\\u003c" | safeJS }}</script>
+
+        <div id="album-photos-masonry" class="album-masonry album-photos-masonry" role="list">
+          {{- $first := first $initial $photos -}}
+          {{- range $i, $it := $first -}}
+            <figure class="album-photo album-masonry-item" role="listitem">
+              <button type="button" class="media-thumb" data-lightbox-src="{{ $it.src }}" data-lightbox-caption="{{ $it.caption | default "" | htmlEscape }}" aria-label="{{ with $it.alt }}{{ . | htmlEscape }}{{ else }}{{ with $it.caption }}{{ . | htmlEscape }}{{ else }}查看图片{{ end }}{{ end }}">
+                <img src="{{ $it.src }}" alt="{{ with $it.alt }}{{ . | htmlEscape }}{{ else }}{{ with $it.caption }}{{ . | htmlEscape }}{{ else }}{{ $.Title | htmlEscape }}{{ end }}{{ end }}" loading="{{ if lt $i 3 }}eager{{ else }}lazy{{ end }}" decoding="async" referrerpolicy="no-referrer" sizes="(max-width: 528px) 100vw, (max-width: 1080px) 50vw, 33vw"{{ if eq $i 0 }} fetchpriority="high"{{ end }}>
+              </button>
+              {{ with $it.caption }}<figcaption>{{ . | htmlEscape }}</figcaption>{{ end }}
+            </figure>
+          {{- end -}}
+        </div>
+
+        <div id="album-photos-sentinel" class="album-sentinel" aria-hidden="true"{{ if le (len $photos) $initial }} hidden{{ end }}></div>
+        <p id="album-photos-status" class="album-load-status" aria-live="polite"></p>
+      </div>
+    {{- end -}}
+  </section>
+
+  {{ partial "comments.html" . }}
+
+  {{ $albumJS := resources.Get "js/album.js" | minify | fingerprint }}
+  <script src="{{ $albumJS.RelPermalink }}" defer integrity="{{ $albumJS.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ end }}

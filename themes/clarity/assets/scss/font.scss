@@ -1,0 +1,17 @@
+/* Font stacks: system-first for LCP; web fonts enhance when loaded */
+:root {
+	--font-basic: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+	--font-serif: "Noto Serif SC-Local", "Noto Serif SC", "Songti SC", "SimSun", serif;
+	--font-creative: "DOUYINSANSBOLD-GB", system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+	--font-stroke-free: "DOUYINSANSBOLD-GB", "Microsoft YaHei", "PingFang SC", sans-serif;
+	--font-monospace: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, Monaco, monospace;
+}
+
+@supports (box-decoration-break: clone) {
+	@font-face {
+		font-family: "Noto Serif SC-Local";
+		font-weight: 100 900;
+		src: local("Noto Serif SC");
+		font-display: swap;
+	}
+}

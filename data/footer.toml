@@ -1,0 +1,61 @@
+# 页脚自定义（优先于 hugo.toml 的 params.footerNav / copyright）
+# 修改本文件后重新 hugo / npm run build 即可
+
+enable = true
+
+# 版权行，支持 HTML（如 <br>、<a>）
+# 可用占位符：{year} {author} {title}
+copyright = "© {year} {author}"
+
+# 是否在版权下再显示知识共享协议行（原 Nuxt 主题默认只有 copyright 一行）
+[license]
+  enable = true
+  abbr = "CC BY-NC-SA 4.0"
+  name = "署名 - 非商业性使用 - 相同方式共享 4.0 国际"
+  url = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+
+# 版权区下方追加的自由 HTML（字符串数组），适合统计脚本说明、额外备案文案等
+# extras = [
+#   "<p class=\"footer-extra\">Built with Hugo</p>",
+# ]
+
+[[nav]]
+  title = "探索"
+  [[nav.items]]
+    icon = "rss"
+    text = "RSS"
+    url = "/index.xml"
+  [[nav.items]]
+    icon = "home"
+    text = "个人主页"
+    url = "https://www.study996.cn/"
+  [[nav.items]]
+    icon = "subway"
+    text = "开往"
+    url = "https://www.travellings.cn/go.html"
+
+[[nav]]
+  title = "社交"
+  [[nav.items]]
+    icon = "github"
+    text = "GitHub"
+    url = "https://github.com/it985"
+  [[nav.items]]
+    icon = "mail"
+    text = "邮箱"
+    url = "mailto:2071916845@qq.com"
+
+[[nav]]
+  title = "信息"
+  [[nav.items]]
+    icon = "palette"
+    text = "主题：Clarity (Hugo)"
+    url = "https://github.com/L33Z22L11/blog-v3"
+  [[nav.items]]
+    icon = "certificate"
+    text = "鄂 ICP 备 2021021095 号 -3"
+    url = "https://beian.miit.gov.cn/"
+  [[nav.items]]
+    icon = "certificate"
+    text = "鄂公网安备 42118102000366 号"
+    url = "https://beian.mps.gov.cn/#/query/websearch"

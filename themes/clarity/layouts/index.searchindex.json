@@ -1,0 +1,11 @@
+{{- $pages := partial "main-section-pages.html" . -}}
+{{- $items := slice -}}
+{{- range $pages -}}
+  {{- $tags := .Params.tags | default slice -}}
+  {{- $cats := .Params.categories | default slice -}}
+  {{- $summary := .Description | default (.Summary | plainify | truncate 180) -}}
+  {{- $content := .Plain | truncate 1800 -}}
+  {{- $href := partial "page-href.html" . -}}
+  {{- $items = $items | append (dict "id" $href "title" .Title "permalink" $href "summary" $summary "content" $content "tags" $tags "categories" $cats "date" (.Date.Format "2006-01-02")) -}}
+{{- end -}}
+{{- $items | jsonify -}}

@@ -1,0 +1,221 @@
+/* Featured posts carousel (精选文章) — Nuxt Clarity Slide port */
+.z-slide {
+	margin: 1rem;
+	min-width: 0;
+
+	.at-slide-hover {
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+
+	&:hover .at-slide-hover,
+	&:focus-within .at-slide-hover {
+		opacity: 1;
+	}
+}
+
+.z-slide-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	height: 3rem;
+	margin-bottom: -0.2rem;
+	/* keep title fully opaque for a11y contrast; tip stays muted */
+	color: var(--c-text-3);
+
+	> .title {
+		font-size: unquote("clamp(2rem, 6vw, 3rem)");
+		font-weight: 700;
+		line-height: 1;
+		color: var(--c-text);
+		-webkit-font-smoothing: auto;
+		-moz-osx-font-smoothing: auto;
+		text-shadow: none;
+	}
+
+	.tip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.85rem;
+		user-select: none;
+
+		.icon {
+			width: 1.1em;
+			height: 1.1em;
+		}
+	}
+}
+
+.z-slide-body {
+	--fadeout-width: 1.5rem;
+	position: relative;
+	overflow: hidden;
+	padding: 2px 0;
+	mask-image: linear-gradient(
+		to var(--end),
+		transparent,
+		#fff var(--fadeout-width),
+		#fff calc(100% - var(--fadeout-width)),
+		transparent
+	);
+	cursor: grab;
+	user-select: none;
+
+	&:active {
+		cursor: grabbing;
+	}
+
+	.slide-list {
+		display: flex;
+		gap: 0;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scroll-snap-type: x mandatory;
+		scroll-behavior: smooth;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+}
+
+.carousel-action {
+	position: absolute;
+	top: 50%;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	padding: 0.45em 0.35em;
+	border: none;
+	border-radius: 0.65rem;
+	background: var(--c-bg-1);
+	color: var(--c-text-1);
+	box-shadow: var(--box-shadow-1), var(--box-shadow-2);
+	font-size: 1.35em;
+	cursor: pointer;
+	transform: translateY(-50%);
+	transition: opacity 0.2s, transform 0.15s, background-color 0.15s;
+
+	.icon {
+		width: 1em;
+		height: 1em;
+	}
+
+	&:hover {
+		background: var(--c-bg-soft);
+	}
+
+	&:active {
+		transform: translateY(-50%) scale(0.96);
+	}
+
+	&.prev {
+		inset-inline-start: 0.75rem;
+	}
+	&.next {
+		inset-inline-end: 0.75rem;
+	}
+}
+
+.slide-item {
+	contain: paint;
+	flex: 0 0 auto;
+	position: relative;
+	width: unquote("max(12rem, 28%)");
+	max-width: 80%;
+	aspect-ratio: 1.77;
+	margin: 0 unquote("min(0.5em, 1%)");
+	border-radius: 0.5rem;
+	overflow: hidden;
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+	color: #fff;
+	background-color: var(--c-border);
+	text-decoration: none;
+
+	> .cover {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	> .cover-fallback {
+		background: linear-gradient(135deg, var(--c-primary-soft), var(--c-bg-soft));
+	}
+
+	> .stable-info,
+	> .hover-info {
+		position: absolute;
+		text-align: center;
+		text-shadow: var(--text-shadow-black);
+		color: #fff;
+		transition: opacity 0.2s;
+	}
+
+	> .stable-info {
+		overflow: hidden;
+		bottom: 0;
+		width: 100%;
+		padding: 0.5em;
+		background-image: linear-gradient(transparent, #0003, #0005);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-size: 0.95em;
+	}
+
+	> .hover-info {
+		display: grid;
+		place-items: center;
+		align-content: center;
+		gap: 0.35rem;
+		opacity: 0;
+		inset: 0;
+		padding: 1em;
+		backdrop-filter: brightness(0.8) saturate(1.2) contrast(0.9) blur(12px);
+		background: #0004;
+
+		> .title {
+			text-wrap: balance;
+			font-size: 1.05em;
+			line-height: 1.3;
+		}
+
+		> .desc {
+			opacity: 0.7;
+			font-size: 0.8em;
+		}
+	}
+
+	&:hover,
+	&:focus-within {
+		> .stable-info {
+			opacity: 0;
+		}
+		> .hover-info {
+			opacity: 1;
+		}
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--c-primary);
+		outline-offset: 2px;
+	}
+}
+
+@media (max-width: $breakpoint-phone) {
+	.z-slide {
+		margin: 0.75rem 0.5rem;
+	}
+	.slide-item {
+		width: unquote("max(11rem, 70%)");
+	}
+	.carousel-action {
+		font-size: 1.15em;
+	}
+}

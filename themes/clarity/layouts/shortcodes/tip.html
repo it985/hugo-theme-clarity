@@ -1,0 +1,5 @@
+{{- $title := .Get "title" | default "提示" -}}
+<aside class="sc-alert sc-alert-tip" role="note">
+  <strong class="sc-alert-title">{{ $title }}</strong>
+  <div class="sc-alert-body">{{ .Inner | markdownify }}</div>
+</aside>

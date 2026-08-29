@@ -1,0 +1,134 @@
+{{ define "main" }}
+  {{- $pages := partial "main-section-pages.html" . -}}
+  {{- $pages = $pages.ByDate.Reverse -}}
+  {{- $birthYear := 2000 -}}
+  {{- with .Site.Params.archive }}
+    {{- with .birthYear }}{{ $birthYear = int . }}{{ end -}}
+  {{- end -}}
+  {{- $totalWords := 0 -}}
+  {{- range $pages }}{{ $totalWords = add $totalWords (int .FuzzyWordCount) }}{{ end -}}
+
+  {{- /* JSON payload for client-side sort / category filter */ -}}
+  {{- $items := slice -}}
+  {{- range $pages -}}
+    {{- $cat := "" -}}
+    {{- with .Params.categories }}{{ $cat = index . 0 | string }}{{ end -}}
+    {{- $color := "" -}}
+    {{- with $cat }}
+      {{- with index $.Site.Params.categories . }}{{ $color = . | string }}{{ end -}}
+    {{- end -}}
+    {{- $tags := slice -}}
+    {{- with .Params.tags }}{{ $tags = . }}{{ end -}}
+    {{- $updated := .Date -}}
+    {{- if not .Lastmod.IsZero }}{{ $updated = .Lastmod }}{{ end -}}
+    {{- $desc := .Description | default "" | plainify | truncate 40 -}}
+    {{- $row := dict
+      "title" .Title
+      "href" (partial "page-href.html" .)
+      "date" (.Date.Format "2006-01-02")
+      "updated" ($updated.Format "2006-01-02")
+      "dateMs" (.Date.Unix)
+      "updatedMs" ($updated.Unix)
+      "yearDate" (.Date.Format "2006")
+      "yearUpdated" ($updated.Format "2006")
+      "words" (int .FuzzyWordCount)
+    -}}
+    {{- with $cat }}{{ $row = merge $row (dict "category" .) }}{{ end -}}
+    {{- with $color }}{{ $row = merge $row (dict "color" .) }}{{ end -}}
+    {{- if gt (len $tags) 0 }}{{ $row = merge $row (dict "tags" $tags) }}{{ end -}}
+    {{- with $desc }}{{ $row = merge $row (dict "description" .) }}{{ end -}}
+    {{- $items = $items | append $row -}}
+  {{- end -}}
+
+  <div class="archive proper-height" id="archive-root"
+    data-birth-year="{{ $birthYear }}"
+    data-allow-ascending="{{ with .Site.Params.archive }}{{ if eq .allowAscending false }}false{{ else }}true{{ end }}{{ else }}true{{ end }}"
+>
+    {{- $aj := $items | jsonify -}}
+    <script type="application/json" id="archive-payload">{{ replace $aj "<" "\\u003c" | safeJS }}</script>
+
+
+    <div class="order-toggle" id="archive-toolbar" hidden>
+      <div class="archive-toolbar-meta" aria-live="polite">
+        <span id="archive-count">{{ len $pages }} 篇</span>
+        <span class="sep">·</span>
+        <span id="archive-words">{{ $totalWords }} 字</span>
+      </div>
+
+      <div class="order-dropdown" data-archive-dropdown>
+        <button type="button" class="order-btn" id="archive-cat-btn" aria-haspopup="listbox" aria-expanded="false">
+          {{ partial "icon.html" "folder" }}
+          <span class="order-text" id="archive-cat-label">全部分类</span>
+        </button>
+        <div class="order-menu" id="archive-cat-menu" role="listbox" hidden>
+          <button type="button" role="option" data-cat="" class="active">全部分类</button>
+        </div>
+      </div>
+
+      <span class="order-sort-group">
+        <button type="button" class="order-btn" id="archive-dir-btn" aria-label="切换排序方向" title="切换排序方向">
+          {{ partial "icon.html" "sort-desc" }}
+        </button>
+        <button type="button" class="order-btn" id="archive-order-btn" aria-label="切换排序字段">
+          <span class="order-text" id="archive-order-label">创建日期</span>
+        </button>
+      </span>
+    </div>
+
+    <div id="archive-mount">
+      {{- range $pages.GroupByDate "2006" "desc" -}}
+        {{- $year := .Key -}}
+        {{- $yearWords := 0 -}}
+        {{- range .Pages }}{{ $yearWords = add $yearWords (int .FuzzyWordCount) }}{{ end -}}
+        <section class="archive-group" data-year="{{ $year }}">
+          <div class="archive-title">
+            <h2 class="archive-year">{{ $year }}</h2>
+            <div class="archive-age" aria-hidden="true">
+              <span>{{ sub (int $year) $birthYear }}</span><span class="age-label">岁</span>
+            </div>
+            <div class="archive-info">
+              <span>{{ $yearWords }}字</span>
+              <span>{{ len .Pages }}篇</span>
+            </div>
+          </div>
+          <menu class="archive-list">
+            {{- range $i, $p := .Pages.ByDate.Reverse -}}
+              {{- $cat := "" -}}
+              {{- with $p.Params.categories }}{{ $cat = index . 0 | string }}{{ end -}}
+              {{- $color := "" -}}
+              {{- with $cat }}
+                {{- with index $.Site.Params.categories . }}{{ $color = . | string }}{{ end -}}
+              {{- end -}}
+              {{- $updated := $p.Date -}}
+              {{- if not $p.Lastmod.IsZero }}{{ $updated = $p.Lastmod }}{{ end -}}
+              <li class="archive-item article-item"
+                style="--delay: {{ printf "%.2f" (mul (float $i) 0.03) }}s;{{ with $color }} --c-accent: {{ . }};{{ end }}">
+                <time class="dim-hover" datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "01-02" }}</time>
+                <div class="gradient-card">
+                  <a class="article-link scrollbar-hidden scrollcheck-x" href="{{ partial "page-href.html" $p }}"{{ with $p.Description }} title="{{ . }}"{{ end }}>
+                    <span class="article-title">
+                      {{- if $cat -}}
+                        <span class="cat-dot" aria-hidden="true"{{ with $color }} style="background:{{ . }}"{{ end }}></span>
+                      {{- end -}}
+                      {{ $p.Title }}
+                    </span>
+                    {{- with $p.Params.tags -}}
+                      <ul class="dim-hover info tag-list">
+                        {{- range . -}}
+                          <li>{{ . }}</li>
+                        {{- end -}}
+                      </ul>
+                    {{- end -}}
+                  </a>
+                </div>
+              </li>
+            {{- end -}}
+          </menu>
+        </section>
+      {{- end -}}
+    </div>
+  </div>
+
+  {{ $archiveJS := resources.Get "js/archive.js" | minify | fingerprint }}
+  <script src="{{ $archiveJS.RelPermalink }}" defer integrity="{{ $archiveJS.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ end }}

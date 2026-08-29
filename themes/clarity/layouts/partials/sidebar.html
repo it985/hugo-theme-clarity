@@ -1,0 +1,69 @@
+<div class="blog-mask mobile-only" data-mask-for="blog-sidebar" hidden></div>
+<aside id="blog-sidebar">
+  <a class="blog-header" href="{{ partial "href.html" "/" }}">
+    {{ with .Site.Params.author.avatar }}
+      <img class="logo" src="{{ . }}" alt="{{ $.Site.Params.author.name }}" width="40" height="40" decoding="async" referrerpolicy="no-referrer">
+    {{ end }}
+    {{ if ne .Site.Params.header.showTitle false }}
+      <div class="titles">
+        <div class="site-title text-creative">{{ .Site.Title }}</div>
+        {{ with .Site.Params.subtitle }}<div class="site-subtitle">{{ . }}</div>{{ end }}
+      </div>
+    {{ end }}
+    {{ with .Site.Params.header.emojiTail }}
+      <span class="emoji-tail" aria-hidden="true">{{ delimit . "" }}</span>
+    {{ end }}
+  </a>
+
+  <nav class="sidebar-nav scrollcheck-y" aria-label="主导航">
+    <button type="button" class="search-btn sidebar-nav-item gradient-card" data-open-search aria-haspopup="dialog" aria-controls="search-modal" aria-label="搜索文章">
+      {{ partial "icon.html" "search" }}
+      <span class="nav-text">搜索</span>
+      <span class="kbd" style="margin-inline-start:auto;font-size:.75em;opacity:.7">Ctrl K</span>
+    </button>
+
+    {{ $current := partial "page-href.html" . }}
+    {{ range .Site.Params.nav }}
+      {{ with .title }}<h3>{{ . }}</h3>{{ end }}
+      <menu>
+        {{ range .items }}
+          {{ $raw := .url }}
+          {{ $url := partial "href.html" $raw }}
+          {{ $active := false }}
+          {{ if or (eq $raw "/") (eq $url "/") }}
+            {{ $active = $.IsHome }}
+          {{ else if eq $current $url }}
+            {{ $active = true }}
+          {{ else }}
+            {{ $prefix := strings.TrimSuffix "/" $url }}
+            {{ if and (ne $prefix "") (ne $prefix "/") (hasPrefix $current (printf "%s/" $prefix)) }}
+              {{ $active = true }}
+            {{ end }}
+          {{ end }}
+          <li>
+            <a href="{{ $url }}" class="sidebar-nav-item{{ if $active }} active{{ end }}"{{ if $active }} aria-current="page"{{ end }}>
+              {{ partial "icon.html" .icon }}
+              <span class="nav-text">{{ .text }}</span>
+            </a>
+          </li>
+        {{ end }}
+      </menu>
+    {{ end }}
+  </nav>
+
+  <footer class="sidebar-footer">
+    <div class="theme-toggle" role="group" aria-label="主题切换">
+      <button type="button" data-theme-set="light" aria-label="浅色模式" title="浅色模式" aria-pressed="false">{{ partial "icon.html" "sun" }}</button>
+      <button type="button" data-theme-set="system" aria-label="跟随系统" title="跟随系统" aria-pressed="false">{{ partial "icon.html" "desktop" }}</button>
+      <button type="button" data-theme-set="dark" aria-label="深色模式" title="深色模式" aria-pressed="false">{{ partial "icon.html" "moon" }}</button>
+    </div>
+    <div class="icon-nav-list">
+      {{ range .Site.Params.iconNav }}
+        {{ $url := partial "href.html" .url }}
+        <a href="{{ $url }}" title="{{ .text }}"{{ if or (hasPrefix .url "http://") (hasPrefix .url "https://") }} target="_blank" rel="noopener noreferrer"{{ end }}>
+          {{ partial "icon.html" .icon }}
+        </a>
+      {{ end }}
+    </div>
+  </footer>
+</aside>

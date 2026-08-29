@@ -1,0 +1,89 @@
+{{- /*
+  Web font loading strategies (params.fonts.mode):
+    system   — no remote fonts (best Lighthouse)
+    balanced — creative title font only (default, good look/perf)
+    full     — Inter + Douyin + optional serif/mono (closest to original)
+  Serif still only on article/taxonomy when mode != system.
+  Mono only when page needs chroma.
+
+  Remote CSS is injected after first paint (idle/load) so it does not block LCP.
+  System stacks in font.scss remain visible immediately.
+*/ -}}
+{{- $fonts := .Site.Params.fonts | default dict -}}
+{{- $mode := $fonts.mode | default "balanced" -}}
+{{- $needSerif := or .IsPage (eq .Kind "taxonomy") (eq .Kind "term") -}}
+{{- $needChroma := partial "needs-chroma.html" . -}}
+{{- $loadInter := false -}}
+{{- $loadDouyin := false -}}
+{{- $loadSerif := false -}}
+{{- $loadMono := false -}}
+{{- if eq $mode "full" -}}
+  {{- $loadInter = true -}}
+  {{- $loadDouyin = true -}}
+  {{- if $needSerif }}{{ $loadSerif = true }}{{ end -}}
+  {{- if $needChroma }}{{ $loadMono = true }}{{ end -}}
+{{- else if eq $mode "balanced" -}}
+  {{- $loadDouyin = true -}}
+  {{- if and $needSerif (ne ($fonts.serif | default true) false) }}{{ $loadSerif = true }}{{ end -}}
+  {{- if $needChroma }}{{ $loadMono = true }}{{ end -}}
+{{- else -}}
+  {{- if and $needChroma (eq ($fonts.monoOnCode | default true) true) }}{{ $loadMono = true }}{{ end -}}
+{{- end -}}
+{{- if isset $fonts "inter" }}{{ $loadInter = $fonts.inter }}{{ end -}}
+{{- if isset $fonts "douyin" }}{{ $loadDouyin = $fonts.douyin }}{{ end -}}
+{{- if isset $fonts "serif" }}{{ $loadSerif = and $needSerif $fonts.serif }}{{ end -}}
+{{- if isset $fonts "mono" }}{{ $loadMono = and $needChroma $fonts.mono }}{{ end -}}
+
+{{- if or $loadInter $loadDouyin $loadSerif $loadMono -}}
+  {{- $hrefs := slice -}}
+  {{- if $loadDouyin -}}
+<link rel="preconnect" href="https://fonts.bytedance.com" crossorigin>
+<link rel="dns-prefetch" href="https://fonts.bytedance.com">
+    {{- $hrefs = $hrefs | append "https://fonts.bytedance.com/dfd/api/v1/css?family=DOUYINSANSBOLD-GB&display=swap" -}}
+  {{- end -}}
+  {{- if $loadInter -}}
+<link rel="preconnect" href="https://rsms.me" crossorigin>
+<link rel="dns-prefetch" href="https://rsms.me">
+    {{- $hrefs = $hrefs | append "https://rsms.me/inter/inter.css" -}}
+  {{- end -}}
+  {{- if or $loadSerif $loadMono -}}
+<link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin>
+<link rel="dns-prefetch" href="https://fonts.googleapis.cn">
+<link rel="dns-prefetch" href="https://fonts.gstatic.cn">
+  {{- end -}}
+  {{- if $loadSerif -}}
+    {{- $hrefs = $hrefs | append "https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@400;600&display=swap" -}}
+  {{- end -}}
+  {{- if $loadMono -}}
+    {{- $hrefs = $hrefs | append "https://fonts.googleapis.cn/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" -}}
+  {{- end -}}
+<script>
+(function () {
+  var hrefs = {{ $hrefs | jsonify | safeJS }};
+  if (!hrefs || !hrefs.length) return;
+  function loadFonts() {
+    for (var i = 0; i < hrefs.length; i++) {
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = hrefs[i];
+      link.media = "print";
+      link.onload = function () { this.media = "all"; };
+      document.head.appendChild(link);
+    }
+  }
+  if (window.requestIdleCallback) {
+    requestIdleCallback(loadFonts, { timeout: 1800 });
+  } else if (document.readyState === "complete") {
+    setTimeout(loadFonts, 1);
+  } else {
+    window.addEventListener("load", function () { setTimeout(loadFonts, 1); });
+  }
+})();
+</script>
+<noscript>
+  {{- range $hrefs -}}
+<link rel="stylesheet" href="{{ . }}">
+  {{- end -}}
+</noscript>
+{{- end -}}

@@ -1,0 +1,14 @@
+{{- $cfg := .cfg | default dict -}}
+{{- $js := $cfg.js | default "https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.js" -}}
+{{- $css := $cfg.css | default "https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.css" -}}
+{{- $el := $cfg.el | default "#tcomment" -}}
+{{- $id := strings.TrimPrefix "#" $el -}}
+{{- $reaction := false -}}{{ if isset $cfg "reaction" }}{{ $reaction = $cfg.reaction }}{{ end -}}
+<link rel="stylesheet" href="{{ $css }}" media="print" onload="this.media='all'">
+<div id="{{ $id }}" class="comment-root" data-comment-provider="waline" data-comment-lazy="{{ cond .lazy "true" "false" }}">
+  <p class="comment-loading">评论加载中…</p>
+</div>
+<noscript><p class="comment-fallback">评论需要启用 JavaScript。</p></noscript>
+<script type="application/json" id="comment-config-waline">
+{{ dict "serverURL" $cfg.serverURL "el" $el "path" (.path | default "") "lang" ($cfg.lang | default "zh-CN") "dark" ($cfg.dark | default "html.dark") "reaction" $reaction "js" $js "lazy" .lazy | jsonify | safeHTML }}
+</script>

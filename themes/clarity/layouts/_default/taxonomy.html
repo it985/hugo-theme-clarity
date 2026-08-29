@@ -1,0 +1,11 @@
+{{ define "main" }}
+  <header class="page-banner">
+    <h1 class="text-creative">{{ .Title }}</h1>
+    <p>{{ len .Pages }} 篇文章</p>
+  </header>
+  <div class="post-list">
+    {{ range $i, $p := .Pages.ByDate.Reverse }}
+      {{ partial "article-card.html" (dict "page" $p "idx" $i) }}
+    {{ end }}
+  </div>
+{{ end }}

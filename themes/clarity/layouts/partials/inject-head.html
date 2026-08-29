@@ -1,0 +1,27 @@
+{{- /*
+  Head 代码注入
+  - params.inject.head / params.customHead：全局所有页面
+  - params.inject.contentHead：内容页 <head>
+      contentHeadMode = "page"(默认, .IsPage) | "post"(仅 mainSections 文章)
+  - .Params.injectHead：当前页 front matter 追加（任意页面类型）
+  值可为 string 或 string 数组。
+*/ -}}
+{{- $inject := .Site.Params.inject | default dict -}}
+{{- with $inject.head }}{{ partial "inject-render.html" . }}{{ end -}}
+{{- /* 兼容旧 customHead；与 inject.head 同时配置时会一并输出 */ -}}
+{{- with .Site.Params.customHead }}{{ partial "inject-render.html" . }}{{ end -}}
+
+{{- $mode := lower ($inject.contentHeadMode | default "page") -}}
+{{- $showContentHead := false -}}
+{{- if .IsPage -}}
+  {{- if eq $mode "post" -}}
+    {{- $main := .Site.Params.mainSections | default (slice "posts") -}}
+    {{- if in $main .Section -}}{{- $showContentHead = true -}}{{- end -}}
+  {{- else -}}
+    {{- $showContentHead = true -}}
+  {{- end -}}
+{{- end -}}
+{{- if $showContentHead -}}
+  {{- with $inject.contentHead }}{{ partial "inject-render.html" . }}{{ end -}}
+{{- end -}}
+{{- with .Params.injectHead }}{{ partial "inject-render.html" . }}{{ end -}}

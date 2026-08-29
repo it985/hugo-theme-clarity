@@ -1,0 +1,67 @@
+
+.z-comment {
+	margin: 3rem 1rem 2rem;
+
+	> h3 {
+		margin: 2rem 0 1rem;
+		font-size: 1.25rem;
+	}
+}
+
+.comment-root {
+	min-height: 4rem;
+	margin: 1rem 0 2rem;
+}
+
+.comment-loading,
+.comment-fallback {
+	padding: 1rem 1.1rem;
+	border-radius: 0.75rem;
+	background: var(--c-bg-2);
+	color: var(--c-text-3);
+	font-size: 0.92em;
+	text-align: center;
+}
+
+/* Twikoo light theme adapt */
+#tcomment,
+.comment-root {
+	.tk-admin-container {
+		position: fixed;
+		z-index: calc(var(--z-index-popover) + 1);
+	}
+
+	.tk-input {
+		font-family: var(--font-monospace, ui-monospace, monospace);
+	}
+
+	.tk-avatar {
+		border-radius: 50%;
+	}
+
+	.tk-time,
+	.tk-extras,
+	.tk-footer {
+		color: var(--c-text-3);
+	}
+
+	.tk-comments-title,
+	.tk-nick {
+		font-family: var(--font-creative);
+	}
+
+	.tk-content a {
+		color: var(--c-primary);
+	}
+}
+
+/* Waline / Artalk / Valine containers inherit card-ish spacing */
+#waline,
+.artalk,
+.v[data-class="v"] {
+	margin-top: 0.5rem;
+}
+
+.z-comment noscript .comment-fallback {
+	margin-top: 0.75rem;
+}

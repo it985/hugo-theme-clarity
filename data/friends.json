@@ -1,0 +1,230 @@
+{
+  "my": {
+    "author": "半山灯",
+    "sitenick": "摸鱼处",
+    "title": "浮生半刻",
+    "desc": "永远相信美好的事情即将发生",
+    "link": "https://blog.study996.cn/",
+    "feed": "https://blog.study996.cn/index.xml",
+    "icon": "https://file.tryrun.top/blog/favicon.ico",
+    "avatar": "https://file.tryrun.top/blog/logo.png",
+    "archs": [
+      "Hugo",
+      "Static"
+    ],
+    "date": "2019-07-19",
+    "comment": "这是我自己"
+  },
+  "groups": [
+    {
+      "name": "值得推荐",
+      "desc": "",
+      "entries": [
+        {
+          "author": "半山灯",
+          "sitenick": "摸鱼处",
+          "title": "浮生半刻",
+          "desc": "永远相信美好的事情即将发生",
+          "link": "https://blog.study996.cn/",
+          "feed": "https://blog.study996.cn/index.xml",
+          "icon": "https://file.tryrun.top/blog/favicon.ico",
+          "avatar": "https://file.tryrun.top/blog/logo.png",
+          "archs": [
+            "Hugo",
+            "Static"
+          ],
+          "date": "2019-07-19",
+          "comment": "这是我自己",
+          "error": ""
+        },
+        {
+          "author": "凡心远行",
+          "link": "https://blog.hallucodex.com",
+          "avatar": "https://halo-1314391003.cos.ap-beijing.myqcloud.com/2026/02/08/6987780d077aa.png"
+        },
+        {
+          "author": "像素工坊",
+          "link": "https://www.shephe.com/",
+          "avatar": "https://www.shephe.com/favicon.ico"
+        },
+        {
+          "author": "x7aNote",
+          "link": "https://xeonzilla.top/",
+          "avatar": "https://xeonzilla.top/favicon.svg"
+        },
+        {
+          "author": "Demius",
+          "link": "https://blog.demius.tech/",
+          "avatar": "https://blog.demius.tech/img/avatar.png"
+        },
+        {
+          "author": "bbb-lsy07",
+          "link": "https://blog.tsoo.net",
+          "avatar": "https://blog.tsoo.net/upload/lsyb.png"
+        },
+        {
+          "author": "世上云川",
+          "link": "https://blog.ssyc.me/",
+          "avatar": "https://blog.ssyc.me/images/avatar.png"
+        },
+        {
+          "author": "潮流周刊",
+          "link": "https://weekly.tw93.fun/",
+          "avatar": "https://weekly.tw93.fun/icon-144.png"
+        },
+        {
+          "author": "SimonSu",
+          "link": "https://simonsu.cn/",
+          "avatar": "https://simonsu.cn/static/images/qcode.png"
+        },
+        {
+          "author": "Anye の小站",
+          "link": "https://www.anye.xyz/",
+          "avatar": "https://www.anye.xyz/upload/Anye-logo-white.webp"
+        },
+        {
+          "author": "不住色",
+          "link": "https://www.buzhuse.com/",
+          "avatar": "https://www.buzhuse.com/images/logo/logo.svg"
+        },
+        {
+          "author": "晓林的博客",
+          "link": "https://www.peterjxl.com",
+          "avatar": "https://image.peterjxl.com/blog/re0.jpg"
+        },
+        {
+          "author": "霞阴云之都",
+          "link": "https://blog.20097747.xyz/",
+          "avatar": "https://jsd.20097747.xyz/gh/dreamerhe114514/picx-images-hosting@master/logo_PhotoGrid_PhotoGrid.5c1ap3fkqj.webp"
+        },
+        {
+          "author": "青萍叙事",
+          "link": "https://blog.lusyoe.com",
+          "avatar": "https://cdn.lusyoe.com/images/lusyoe-logo.webp"
+        },
+        {
+          "author": "清羽飞扬",
+          "link": "https://blog.liushen.fun/",
+          "avatar": "https://blog.liushen.fun/info/avatar.ico"
+        },
+        {
+          "author": "二丫讲梵",
+          "link": "https://wiki.eryajf.net/",
+          "avatar": "https://wiki.eryajf.net/img/logo.png"
+        },
+        {
+          "author": "Keaeye",
+          "link": "https://blog.keaeye.fun/",
+          "avatar": "https://blog.keaeye.fun/img/portrait.jpg"
+        },
+        {
+          "author": "船长的摄影小屋",
+          "link": "https://yangge2333.wiki/",
+          "avatar": "https://yangge2333.wiki/about-avatar.jpeg"
+        },
+        {
+          "author": "张洪 Heo",
+          "link": "https://blog.zhheo.com/",
+          "avatar": "https://blog.zhheo.com/img/favicon4.0.webp"
+        },
+        {
+          "author": "Chnci",
+          "link": "https://www.chnci.cc/",
+          "avatar": "https://www.chnci.cc/wp-content/uploads/2024/02/Chnci_LOGO.png"
+        },
+        {
+          "author": "宏尘极客",
+          "link": "https://www.hcjike.com/",
+          "avatar": "https://www.hcjike.com/favicon.ico"
+        },
+        {
+          "author": "❖星港◎Star☆",
+          "link": "https://blog.starsharbor.com/",
+          "avatar": "https://bu.dusays.com/2025/04/11/67f92f6fcfb26.webp"
+        },
+        {
+          "author": "梦中小城小站",
+          "link": "https://www.llh1347.com/",
+          "avatar": "https://www.llh1347.com/logo"
+        },
+        {
+          "author": "书格",
+          "link": "https://www.shuge.org/",
+          "avatar": "https://www.shuge.org/wp-content/uploads/2026/05/shuge20260509b-1.png"
+        },
+        {
+          "author": "VCB-Studio",
+          "link": "https://vcb-s.com/",
+          "avatar": "https://vcb-s.com/wp-content/themes/zanblog2_1_0/ui/images/logo1.svg"
+        },
+        {
+          "author": "日式 JK",
+          "link": "https://v2.jk.rs/",
+          "avatar": "https://v2.jk.rs/usr/themes/photograph/favicon.png"
+        },
+        {
+          "author": "尺宅杂记",
+          "link": "http://www.qncd.com/",
+          "avatar": "http://www.qncd.com/wp-content/uploads/2018/04/zbcx.jpg"
+        },
+        {
+          "author": "御宅兔",
+          "link": "https://www.yztu.net/",
+          "avatar": "https://www.yztu.net/wp-content/uploads/2022/06/net%E6%96%B0%E9%80%8F%E6%98%8Elogo.png"
+        },
+        {
+          "author": "javaLYG",
+          "link": "https://www.liuyg.cn/",
+          "avatar": "https://www.liuyg.cn/icon.png"
+        },
+        {
+          "author": "宇生の后花园",
+          "link": "https://blog.yuse.cc",
+          "avatar": "https://blog.yuse.cc/avatar"
+        },
+        {
+          "author": "雨羊的博客",
+          "link": "https://blog.rainsheep.cn/",
+          "avatar": "https://blog.rainsheep.cn/upload/2f356e66-3344-4968-95ec-f808993865c3.png"
+        },
+        {
+          "author": "林间拾语",
+          "link": "https://www.xhhao.com/",
+          "avatar": "https://www.xhhao.com/upload/3f7cb3bc-8950-498f-93aa-dfded99db7f6.png"
+        },
+        {
+          "author": "Asteri5m 的小破站",
+          "link": "https://asteri5m.icu/",
+          "avatar": "https://asteri5m.icu/upload/20af907e-4769-4251-8e8c-0f0b52355380.png"
+        },
+        {
+          "author": "Jevon",
+          "link": "https://www.jiewen.run/",
+          "avatar": "https://www.jiewen.run/upload/cvA3jhPSReGWde2bbb4bc353b33431ee5fba02b891c5.jpeg"
+        },
+        {
+          "author": "华岁的日常",
+          "link": "https://www.vlo.cc/",
+          "avatar": "https://mx.vlo.cc/api/v3/objects/avatar/5to8kx6mkygbzagoj0.png"
+        },
+        {
+          "author": "轩辕龙儿",
+          "link": "https://blog.huangge1199.cn/",
+          "avatar": "https://blog.huangge1199.cn/upload/a460f390-d5bd-43b7-90b6-9440ea1af027.png"
+        },
+        {
+          "author": "nukix 的工具箱",
+          "link": "https://blog.uso6.com/",
+          "avatar": "https://blog.uso6.com/upload/my/logo.png"
+        },
+        {
+          "author": "阮一峰的网络日志",
+          "link": "https://www.ruanyifeng.com/blog/",
+          "avatar": "https://www.ruanyifeng.com/blog/images/person2_s.jpg"
+        }
+
+      ]
+    }
+  ],
+  "randomInGroup": true
+}

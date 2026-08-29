@@ -1,0 +1,43 @@
+[
+  {
+    "text": "Hugo Clarity 主题已支持<strong>说说</strong>与<strong>相册</strong>。<br>可以记录日常碎片，也能按专辑整理照片。",
+    "date": "2026-07-25 18:30",
+    "images": [
+      "https://file.tryrun.top/blog/XGNl27pq.webp",
+      "https://file.tryrun.top/blog/WI4zCO9U.webp",
+      "https://file.tryrun.top/blog/1fb6df51.webp"
+    ],
+    "tags": ["站点", "更新"],
+    "location": "湖北"
+  },
+  {
+    "text": "这是一个包含<strong>原始视频</strong>的动态内容示例。<br>支持换行与简单 HTML。",
+    "date": "2025-09-24 00:00",
+    "video": {
+      "type": "raw",
+      "id": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+      "poster": "https://lf-package-cn.feishucdn.com/obj/atsx-throne/hire-fe-prod/portal/i18n/static/image/video-poster.d9fdf4be.jpeg"
+    },
+    "tags": ["游戏"],
+    "location": "天津"
+  },
+  {
+    "text": "这是一个包含 B 站视频的示例。",
+    "date": "2025-09-23 23:00",
+    "video": {
+      "type": "bilibili",
+      "id": "BV1Yr421p7rW"
+    },
+    "tags": ["网站"],
+    "location": "天津"
+  },
+  {
+    "text": "单图说说也可以，点开能看大图。",
+    "date": "2025-08-01 12:00",
+    "images": [
+      "https://file.tryrun.top/blog/ep80016.png"
+    ],
+    "tags": ["日常"],
+    "location": "家里"
+  }
+]

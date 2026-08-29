@@ -1,0 +1,20 @@
+{{- /*
+  Whether this page needs KaTeX CSS/JS.
+  Prefer explicit flags; auto-detect real math delimiters only.
+  Enable with:
+    - site params.math / params.katex = true
+    - page params.math / params.katex = true
+    - $$...$$, \begin{env}, \( ... \) / \[ ... \] with non-trivial body
+*/ -}}
+{{- $need := false -}}
+{{- $siteMath := or .Site.Params.math .Site.Params.katex -}}
+{{- $pageMath := or .Params.math .Params.katex -}}
+{{- if or $siteMath $pageMath -}}
+  {{- $need = true -}}
+{{- else if and .IsPage .RawContent -}}
+  {{- /* Avoid false positives: footnotes like \[1\], code regexes */ -}}
+  {{- if findRE `(?s)\$\$[^$].*?\$\$|\\begin\{[a-zA-Z*]+\}|\\\([^\\][^)]{2,}\\\)|\\\[[^\]\d][^\]]{2,}\\\]` .RawContent 1 -}}
+    {{- $need = true -}}
+  {{- end -}}
+{{- end -}}
+{{- return $need -}}

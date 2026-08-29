@@ -1,0 +1,102 @@
+{{- /*
+  Homepage featured posts carousel.
+  Front matter:
+    recommend: <number>   # higher first (Nuxt-compatible)
+    featured: true        # shorthand, weight=1 if recommend unset
+  Site:
+    [params.featured] enable/title/tip/showTitle/max/requireImage
+*/ -}}
+{{- $cfg := .Site.Params.featured | default dict -}}
+{{- $enable := true -}}
+{{- if isset $cfg "enable" -}}{{- $enable = $cfg.enable -}}{{- end -}}
+{{- if not $enable -}}{{- /* off */ -}}
+{{- else -}}
+  {{- $pages := partial "main-section-pages.html" . -}}
+  {{- $requireImage := true -}}
+  {{- if isset $cfg "requireImage" -}}{{- $requireImage = $cfg.requireImage -}}{{- end -}}
+  {{- $max := int ($cfg.max | default 12) -}}
+  {{- $showTitle := true -}}
+  {{- if isset $cfg "showTitle" -}}{{- $showTitle = $cfg.showTitle -}}{{- end -}}
+  {{- $title := $cfg.title | default "精选文章" -}}
+  {{- $tip := $cfg.tip | default "按住 Shift 横向滚动" -}}
+
+  {{- $scored := slice -}}
+  {{- range $pages -}}
+    {{- $ok := false -}}
+    {{- $weight := 0 -}}
+    {{- if isset .Params "recommend" -}}
+      {{- $r := .Params.recommend -}}
+      {{- if ne $r false -}}
+        {{- $ok = true -}}
+        {{- if eq $r true -}}
+          {{- $weight = 1 -}}
+        {{- else -}}
+          {{- /* number or numeric string; invalid falls back to 1 */ -}}
+          {{- $raw := printf "%v" $r -}}
+          {{- $raw = strings.TrimSpace $raw -}}
+          {{- if $raw -}}
+            {{- $weight = int $raw -}}
+          {{- else -}}
+            {{- $weight = 1 -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if and (not $ok) .Params.featured -}}
+      {{- $ok = true -}}
+      {{- $weight = 1 -}}
+    {{- end -}}
+    {{- if and $ok $requireImage (not .Params.image) -}}
+      {{- $ok = false -}}
+    {{- end -}}
+    {{- if $ok -}}
+      {{- $scored = $scored | append (dict "weight" $weight "date" .Date.Unix "page" .) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if gt (len $scored) 0 -}}
+    {{- $scored = sort $scored "date" "desc" -}}
+    {{- $scored = sort $scored "weight" "desc" -}}
+    {{- if gt $max 0 -}}
+      {{- $scored = first $max $scored -}}
+    {{- end -}}
+    <section class="z-slide" data-featured-slide data-pagefind-ignore="all" aria-label="{{ $title }}">
+      <div class="z-slide-header">
+        <span class="title text-creative">{{ $title }}</span>
+        <div class="at-slide-hover tip">
+          {{ partial "icon.html" "mouse" }}
+          <span>{{ $tip }}</span>
+        </div>
+      </div>
+      <div class="z-slide-body">
+        <div class="slide-list" tabindex="0" role="list">
+          {{- range $i, $item := $scored -}}
+            {{- $p := $item.page -}}
+            <a class="slide-item" href="{{ partial "page-href.html" $p }}" title="{{ with $p.Description }}{{ . }}{{ else }}{{ $p.Title }}{{ end }}" role="listitem">
+              {{- with $p.Params.image -}}
+                <img class="cover" src="{{ . }}" alt="{{ $p.Title }}" width="400" height="240" loading="{{ if eq $i 0 }}eager{{ else }}lazy{{ end }}" decoding="async" referrerpolicy="no-referrer" sizes="(max-width: 720px) 70vw, min(28vw, 320px)"{{ if eq $i 0 }} fetchpriority="high"{{ end }}>
+              {{- else -}}
+                <div class="cover cover-fallback" aria-hidden="true"></div>
+              {{- end -}}
+              {{- if $showTitle -}}
+                <div class="stable-info text-creative">{{ $p.Title }}</div>
+              {{- end -}}
+              <div class="hover-info">
+                <div class="title text-creative">{{ $p.Title }}</div>
+                {{- with $p.Date -}}
+                  <div class="desc">{{ .Format "2006-01-02" }}</div>
+                {{- end -}}
+              </div>
+            </a>
+          {{- end -}}
+        </div>
+        <button type="button" class="carousel-action prev at-slide-hover" data-slide-prev aria-label="上一页" tabindex="-1">
+          {{ partial "icon.html" "chevron-left" }}
+        </button>
+        <button type="button" class="carousel-action next at-slide-hover" data-slide-next aria-label="下一页" tabindex="-1">
+          {{ partial "icon.html" "chevron-right" }}
+        </button>
+      </div>
+    </section>
+  {{- end -}}
+{{- end -}}

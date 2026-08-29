@@ -1,0 +1,48 @@
+{{- /*
+  Whether comments UI should render on this page.
+  Site: params.comments.enable + onPost/onPage/onLink/onEssay/onAlbum
+  Page: comments: true|false overrides
+  Provider credentials are optional for shell render; missing creds show setup hint.
+*/ -}}
+{{- $c := .Site.Params.comments | default dict -}}
+{{- $enabled := false -}}
+{{- $siteOn := false -}}
+{{- if eq $c.enable true -}}{{- $siteOn = true -}}{{- end -}}
+
+{{- $main := .Site.Params.mainSections | default (slice "posts") -}}
+{{- $onPost := true -}}{{ if isset $c "onPost" }}{{ $onPost = $c.onPost }}{{ end -}}
+{{- $onPage := false -}}{{ if isset $c "onPage" }}{{ $onPage = $c.onPage }}{{ end -}}
+{{- $onLink := true -}}{{ if isset $c "onLink" }}{{ $onLink = $c.onLink }}{{ end -}}
+{{- $onEssay := true -}}{{ if isset $c "onEssay" }}{{ $onEssay = $c.onEssay }}{{ end -}}
+{{- $onAlbum := true -}}{{ if isset $c "onAlbum" }}{{ $onAlbum = $c.onAlbum }}{{ end -}}
+
+{{- $isEssay := or (eq .Layout "essay") (eq (.Params.layout | default "") "essay") -}}
+{{- $isLink := or (eq .Layout "link") (eq (.Params.layout | default "") "link") -}}
+{{- $isAlbumSection := or (eq .Section "album") (eq .Type "album") -}}
+{{- $isAlbumList := and $isAlbumSection (or (eq .Kind "section") (eq .Kind "sectionHome") .IsSection) -}}
+{{- $isAlbumSingle := and .IsPage $isAlbumSection (not $isAlbumList) -}}
+{{- $isPost := and .IsPage (in $main .Section) -}}
+{{- $isOtherPage := and .IsPage (not $isPost) (not $isLink) (not $isEssay) (not $isAlbumSection) -}}
+
+{{- $match := false -}}
+{{- if and $isPost $onPost -}}{{- $match = true -}}{{- end -}}
+{{- if and $isLink $onLink -}}{{- $match = true -}}{{- end -}}
+{{- if and $isEssay $onEssay -}}{{- $match = true -}}{{- end -}}
+{{- if and (or $isAlbumSingle $isAlbumList) $onAlbum -}}{{- $match = true -}}{{- end -}}
+{{- if and $isOtherPage $onPage -}}{{- $match = true -}}{{- end -}}
+
+{{- if $siteOn -}}
+  {{- $enabled = $match -}}
+{{- end -}}
+
+{{- /* Front matter override */ -}}
+{{- if isset .Params "comments" -}}
+  {{- if eq .Params.comments false -}}
+    {{- $enabled = false -}}
+  {{- else if eq .Params.comments true -}}
+    {{- /* force on this page when site comments master switch is on */ -}}
+    {{- if $siteOn -}}{{- $enabled = true -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $enabled -}}

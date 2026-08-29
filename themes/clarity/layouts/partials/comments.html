@@ -1,0 +1,38 @@
+{{- if partial "comments/enabled.html" . -}}
+  {{- $c := .Site.Params.comments | default dict -}}
+  {{- $provider := lower ($c.provider | default "twikoo") -}}
+  {{- $path := partial "page-href.html" . -}}
+  {{- with $c.pathMode -}}
+    {{- if eq . "permalink" -}}{{- $path = partial "page-permalink.html" $ -}}
+    {{- else if eq . "url" -}}{{- $path = partial "page-permalink.html" $ -}}
+    {{- else if eq . "pathname" -}}{{- $path = "" -}}
+    {{- else if eq . "rel" -}}{{- $path = partial "page-href.html" $ -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $lazy := true -}}
+  {{- if isset $c "lazy" -}}{{- $lazy = $c.lazy -}}{{- end -}}
+  {{- $configured := partial "comments/configured.html" . -}}
+  <section id="comments" class="z-comment" data-pagefind-ignore="all">
+    <h3 class="text-creative">{{ $c.title | default "评论区" }}</h3>
+    {{- if not $configured -}}
+      <p class="comment-fallback">评论已开启，但还未配置 <code>{{ $provider }}</code> 凭证。请在 <code>hugo.toml</code> 的 <code>[params.comments]</code> 填写后重新构建。</p>
+    {{- else if eq $provider "twikoo" -}}
+      {{ partial "comments/twikoo.html" (dict "page" . "cfg" ($c.twikoo | default dict) "path" $path "lazy" $lazy) }}
+    {{- else if eq $provider "waline" -}}
+      {{ partial "comments/waline.html" (dict "page" . "cfg" ($c.waline | default dict) "path" $path "lazy" $lazy) }}
+    {{- else if eq $provider "artalk" -}}
+      {{ partial "comments/artalk.html" (dict "page" . "cfg" ($c.artalk | default dict) "path" $path "lazy" $lazy) }}
+    {{- else if eq $provider "valine" -}}
+      {{ partial "comments/valine.html" (dict "page" . "cfg" ($c.valine | default dict) "path" $path "lazy" $lazy) }}
+    {{- else -}}
+      <p class="comment-fallback">未知评论系统：{{ $provider }}。支持 twikoo / waline / artalk / valine。</p>
+    {{- end -}}
+  </section>
+  {{- if $configured -}}
+    {{ with resources.Get "js/comments.js" }}
+      {{ with . | minify | fingerprint }}
+        <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+      {{ end }}
+    {{ end }}
+  {{- end -}}
+{{- end -}}

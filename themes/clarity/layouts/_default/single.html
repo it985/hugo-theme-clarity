@@ -1,0 +1,88 @@
+{{ define "main" }}
+  <div data-pagefind-body>
+    <header class="post-header{{ with .Params.image }} has-cover{{ end }}">
+      {{ with .Params.image }}
+        <img class="post-cover" src="{{ . }}" alt="{{ $.Title }}" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" data-pagefind-meta="image[src]">
+      {{ end }}
+      <div class="post-nav">
+        <div class="post-info">
+          {{ with .Date }}
+            <span>{{ partial "icon.html" "pencil" }} <span data-pagefind-meta="date">{{ .Format "2006-01-02" }}</span></span>
+          {{ end }}
+          {{ with .Lastmod }}
+            {{ if ne (.Format "2006-01-02") ($.Date.Format "2006-01-02") }}
+              <span data-pagefind-ignore>{{ partial "icon.html" "clock" }} {{ .Format "2006-01-02" }}</span>
+            {{ end }}
+          {{ end }}
+          {{ with .Params.categories }}
+            <span data-pagefind-filter="category">{{ index . 0 }}</span>
+          {{ end }}
+          <span data-pagefind-ignore>{{ partial "icon.html" "pilcrow" }} {{ .FuzzyWordCount }} 字</span>
+        </div>
+      </div>
+      <h1 class="post-title text-creative" data-pagefind-meta="title">{{ .Title }}</h1>
+    </header>
+
+    {{ with .Description }}
+      {{- $tw := $.Site.Params.typewriter | default dict -}}
+      {{- $enable := true -}}
+      {{- if isset $tw "enable" -}}{{- $enable = $tw.enable -}}{{- end -}}
+      {{- if isset $.Params "typewriter" -}}
+        {{- if eq $.Params.typewriter false -}}{{- $enable = false -}}
+        {{- else if eq $.Params.typewriter true -}}{{- $enable = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $speed := int ($tw.speed | default 36) -}}
+      {{- with $.Params.typewriterSpeed -}}{{- $speed = int . -}}{{- end -}}
+      {{- if lt $speed 8 -}}{{- $speed = 8 -}}{{- end -}}
+      {{- if gt $speed 200 -}}{{- $speed = 200 -}}{{- end -}}
+      {{- $delay := int ($tw.startDelay | default 280) -}}
+      {{- with $.Params.typewriterDelay -}}{{- $delay = int . -}}{{- end -}}
+      {{- if lt $delay 0 -}}{{- $delay = 0 -}}{{- end -}}
+      {{- $cursor := true -}}
+      {{- if isset $tw "cursor" -}}{{- $cursor = $tw.cursor -}}{{- end -}}
+      {{- if isset $.Params "typewriterCursor" -}}{{- $cursor = $.Params.typewriterCursor -}}{{- end -}}
+      <div
+        class="md-excerpt gradient-card{{ if $enable }} has-typewriter{{ end }}"
+        {{ if $enable }}
+          data-typewriter
+          data-typewriter-speed="{{ $speed }}"
+          data-typewriter-delay="{{ $delay }}"
+          data-typewriter-cursor="{{ cond $cursor "true" "false" }}"
+        {{ end }}
+      >
+        <span class="spark" data-pagefind-ignore aria-hidden="true">{{ partial "icon.html" "sparkles" }}</span>
+        <span class="typewriter-target">{{ . }}</span>
+      </div>
+    {{ end }}
+
+    <article class="article">
+      {{ .Content }}
+    </article>
+
+    {{ with .Params.tags }}
+      <div class="post-tags">
+        {{ range . }}
+          <a href="{{ partial "href.html" (printf "/tags/%s" (. | urlize)) }}" data-pagefind-filter="tag">{{ . }}</a>
+        {{ end }}
+      </div>
+    {{ end }}
+  </div>
+
+  <nav class="post-nav-links" aria-label="相邻文章" data-pagefind-ignore>
+    {{ with .NextInSection }}
+      <a class="prev" href="{{ partial "page-href.html" . }}">
+        <span class="label">较新</span>
+        <span>{{ .Title }}</span>
+      </a>
+    {{ else }}<span></span>{{ end }}
+    {{ with .PrevInSection }}
+      <a class="next" href="{{ partial "page-href.html" . }}">
+        <span class="label">较旧</span>
+        <span>{{ .Title }}</span>
+      </a>
+    {{ end }}
+  </nav>
+
+  {{ partial "comments.html" . }}
+{{ end }}

@@ -1,0 +1,17 @@
+{{- /*
+  Public page path without trailing slash (default).
+  /foo/ -> /foo , /foo.html -> /foo , home stays "/".
+  params.trailingSlash = true keeps Hugo pretty URLs.
+*/ -}}
+{{- $u := .RelPermalink -}}
+{{- if eq site.Params.trailingSlash true -}}
+  {{- $u -}}
+{{- else -}}
+  {{- if strings.HasSuffix $u ".html" -}}
+    {{- $u = strings.TrimSuffix ".html" $u -}}
+  {{- end -}}
+  {{- if and (ne $u "/") (strings.HasSuffix $u "/") -}}
+    {{- $u = strings.TrimSuffix "/" $u -}}
+  {{- end -}}
+  {{- $u -}}
+{{- end -}}

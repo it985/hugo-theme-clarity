@@ -1,0 +1,19 @@
+{{- $raw := .Get "src" | default (.Get "id") | default "" -}}
+{{- $src := partial "safe-url.html" $raw -}}
+{{- $posterRaw := .Get "poster" | default "" -}}
+{{- $poster := partial "safe-url.html" $posterRaw -}}
+{{- $type := .Get "type" | default "raw" -}}
+{{- with .Inner -}}{{- end -}}
+{{- if $src -}}
+<figure class="sc-video">
+  {{- if or (eq $type "raw") (strings.HasSuffix $src ".mp4") (strings.HasSuffix $src ".webm") (strings.HasSuffix $src ".ogg") -}}
+    <video controls preload="metadata" playsinline{{ with $poster }} poster="{{ . }}"{{ end }}>
+      <source src="{{ $src }}">
+    </video>
+  {{- else -}}
+    <div class="sc-video-frame">
+      <iframe src="{{ $src }}" title="embedded video" loading="lazy" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
+    </div>
+  {{- end -}}
+</figure>
+{{- end -}}

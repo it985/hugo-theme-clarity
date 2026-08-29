@@ -1,0 +1,96 @@
+{{ define "main" }}
+  {{- $cfg := .Site.Params.album | default dict -}}
+  {{- $initial := int ($cfg.initial | default 6) -}}
+  {{- if lt $initial 1 }}{{ $initial = 1 }}{{ end -}}
+  {{- $batch := int ($cfg.batchSize | default 9) -}}
+  {{- if lt $batch 1 }}{{ $batch = 9 }}{{ end -}}
+  {{- $cols := int ($cfg.columns | default 3) -}}
+  {{- if lt $cols 1 }}{{ $cols = 3 }}{{ end -}}
+  {{- if gt $cols 4 }}{{ $cols = 4 }}{{ end -}}
+
+  <header class="page-banner">
+    <h1 class="text-creative">{{ .Title }}</h1>
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  </header>
+
+  {{ with .Content }}
+    <div class="album-intro article">{{ . }}</div>
+  {{ end }}
+
+  {{- $albums := .Pages.ByDate.Reverse -}}
+  {{- $items := slice -}}
+  {{- range $albums -}}
+    {{- $imgs := .Params.images | default slice -}}
+    {{- $cover := .Params.cover | default "" -}}
+    {{- if and (not $cover) (gt (len $imgs) 0) -}}
+      {{- $first := index $imgs 0 -}}
+      {{- if reflect.IsMap $first -}}
+        {{- $cover = $first.src | default ($first.url | default "") -}}
+      {{- else -}}
+        {{- $cover = printf "%s" $first -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $count := len $imgs -}}
+    {{- if and (eq $count 0) $cover -}}{{- $count = 1 -}}{{- end -}}
+    {{- $row := dict
+      "title" .Title
+      "href" (partial "page-href.html" .)
+      "count" $count
+      "date" (.Date.Format "2006-01-02")
+    -}}
+        {{- with $cover -}}
+      {{- $safeCover := partial "safe-url.html" (. | string) -}}
+      {{- with $safeCover }}{{ $row = merge $row (dict "cover" .) }}{{ end -}}
+    {{- end -}}
+    {{- with .Description }}{{ $row = merge $row (dict "description" (. | plainify | truncate 72)) }}{{ end -}}
+    {{- with .Params.location }}{{ $row = merge $row (dict "location" (. | string)) }}{{ end -}}
+    {{- $items = $items | append $row -}}
+  {{- end -}}
+
+  <div id="album-list-root"
+    class="album-list-root"
+    data-pagefind-ignore="all"
+    data-initial="{{ $initial }}"
+    data-batch="{{ $batch }}"
+    style="--album-cols: {{ $cols }}">
+
+    {{- if eq (len $items) 0 -}}
+      <p class="talk-empty">还没有相册。在 <code>content/album/</code> 下新建 Markdown 即可。</p>
+    {{- else -}}
+      {{- $json := $items | jsonify -}}
+      <script type="application/json" id="album-list-payload">{{ replace $json "<" "\\u003c" | safeJS }}</script>
+
+      <div id="album-masonry" class="album-masonry album-list-masonry" role="list">
+        {{- $first := first $initial $items -}}
+        {{- range $i, $it := $first -}}
+          <a class="album-card album-masonry-item" href="{{ $it.href }}" role="listitem">
+            <div class="album-cover">
+              {{- with $it.cover -}}
+                <img src="{{ . }}" alt="{{ $it.title | htmlEscape }}" loading="{{ if eq $i 0 }}eager{{ else }}lazy{{ end }}" decoding="async" referrerpolicy="no-referrer" sizes="(max-width: 528px) 100vw, (max-width: 1080px) 50vw, 33vw"{{ if eq $i 0 }} fetchpriority="high"{{ end }}>
+              {{- else -}}
+                <div class="album-cover-fallback" aria-hidden="true"></div>
+              {{- end -}}
+              <span class="album-count">{{ partial "icon.html" "image" }} {{ $it.count }} 张</span>
+            </div>
+            <div class="album-meta">
+              <h2 class="album-title text-creative">{{ $it.title | htmlEscape }}</h2>
+              {{ with $it.description }}<p class="album-desc">{{ . | htmlEscape }}</p>{{ end }}
+              <div class="album-info">
+                {{ with $it.date }}<span class="album-date">{{ partial "icon.html" "clock" }} {{ . }}</span>{{ end }}
+                {{ with $it.location }}<span class="album-loc">{{ partial "icon.html" "map-pin" }} {{ . | htmlEscape }}</span>{{ end }}
+              </div>
+            </div>
+          </a>
+        {{- end -}}
+      </div>
+
+      <div id="album-list-sentinel" class="album-sentinel" aria-hidden="true"{{ if le (len $items) $initial }} hidden{{ end }}></div>
+      <p id="album-list-status" class="album-load-status" aria-live="polite"></p>
+    {{- end -}}
+  </div>
+
+  {{ partial "comments.html" . }}
+
+  {{ $albumJS := resources.Get "js/album.js" | minify | fingerprint }}
+  <script src="{{ $albumJS.RelPermalink }}" defer integrity="{{ $albumJS.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ end }}

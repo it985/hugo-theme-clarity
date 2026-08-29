@@ -1,0 +1,13 @@
+<section class="blog-widget shrink">
+  <hgroup class="widget-header text-creative">
+    文章目录
+    <span class="seperator"></span>
+    <a href="#main-content" aria-label="返回开头">{{ partial "icon.html" "arrow-up" }}</a>
+    {{ if partial "comments/enabled.html" . }}
+      <a href="#comments" aria-label="评论区">{{ partial "icon.html" "message" }}</a>
+    {{ end }}
+  </hgroup>
+  <div class="widget-body">
+    <div class="toc">{{ .TableOfContents }}</div>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+{{- $url := .Get "url" | default (.Get "link") | default "#" -}}
+{{- $title := .Get "title" | default $url -}}
+{{- $desc := .Get "desc" | default (.Get "description") | default "" -}}
+{{- $iconRaw := .Get "icon" | default "" -}}
+{{- $icon := partial "safe-url.html" $iconRaw -}}
+{{- $url = partial "safe-url.html" $url | default "#" -}}
+{{- if not $url -}}{{- $url = "#" -}}{{- end -}}
+{{- with .Inner -}}{{- end -}}
+<a class="sc-linkcard card upraise" href="{{ $url }}"{{ if or (hasPrefix $url "http://") (hasPrefix $url "https://") }} target="_blank" rel="noopener noreferrer"{{ end }}>
+  {{- with $icon }}<img class="sc-linkcard-icon" src="{{ . }}" alt="" loading="lazy" decoding="async" width="40" height="40" referrerpolicy="no-referrer">{{ end }}
+  <span class="sc-linkcard-text">
+    <span class="sc-linkcard-title">{{ $title }}</span>
+    {{- with $desc }}<span class="sc-linkcard-desc">{{ . }}</span>{{ end }}
+    <span class="sc-linkcard-url">{{ $url }}</span>
+  </span>
+</a>

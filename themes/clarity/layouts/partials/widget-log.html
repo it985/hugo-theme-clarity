@@ -1,0 +1,24 @@
+{{- /*
+  更新日志：优先 data/changelog.json
+  兼容旧配置 params.blogLog（数组）
+*/ -}}
+{{- $logs := hugo.Data.changelog -}}
+{{- if not $logs -}}
+  {{- $logs = .Site.Params.blogLog -}}
+{{- end -}}
+{{- if not $logs -}}
+  {{- $logs = slice (dict "date" (.Site.Params.timeEstablished | default "2019-07-19") "text" "发布第一篇文章") -}}
+{{- end -}}
+<section class="blog-widget">
+  <hgroup class="widget-header text-creative">更新日志</hgroup>
+  <div class="widget-body widget-card">
+    <ul class="log-list">
+      {{- range $logs }}
+        <li>
+          <time datetime="{{ .date }}">{{ .date }}</time>
+          <span>{{ .text }}</span>
+        </li>
+      {{- end }}
+    </ul>
+  </div>
+</section>

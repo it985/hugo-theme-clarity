@@ -1,0 +1,79 @@
+﻿{{- /*
+  Fenced code blocks → z-codeblock (copy / wrap / collapse) + Chroma highlight.
+  Fence examples:
+    ```js
+    ```js {filename="app.js"}
+    ```bash {wrap=true}
+    ```ts {expand=true}
+*/ -}}
+{{- $lang := .Type | default "" -}}
+{{- $langDisp := $lang -}}
+{{- if or (eq $lang "") (eq $lang "text") (eq $lang "plain") (eq $lang "plaintext") -}}
+  {{- $langDisp = "" -}}
+{{- end -}}
+{{- $attrs := .Attributes | default dict -}}
+{{- $filename := "" -}}
+{{- with index $attrs "filename" }}{{ $filename = . | string }}{{ end -}}
+{{- with index $attrs "file" }}{{ if not $filename }}{{ $filename = . | string }}{{ end }}{{ end -}}
+{{- $wrap := false -}}
+{{- with index $attrs "wrap" -}}
+  {{- if or (eq . true) (eq (. | string) "true") }}{{ $wrap = true }}{{ end -}}
+{{- end -}}
+{{- $expand := false -}}
+{{- with index $attrs "expand" -}}
+  {{- if or (eq . true) (eq (. | string) "true") }}{{ $expand = true }}{{ end -}}
+{{- end -}}
+
+{{- $cfg := site.Params.codeblock | default dict -}}
+{{- $trigger := int ($cfg.triggerRows | default 32) -}}
+{{- $collapsedRows := int ($cfg.collapsedRows | default 16) -}}
+{{- $tabSize := int ($cfg.tabSize | default 3) -}}
+{{- if lt $trigger 8 }}{{ $trigger = 8 }}{{ end -}}
+{{- if lt $collapsedRows 4 }}{{ $collapsedRows = 4 }}{{ end -}}
+{{- if lt $tabSize 1 }}{{ $tabSize = 2 }}{{ end -}}
+{{- if gt $tabSize 8 }}{{ $tabSize = 8 }}{{ end -}}
+
+{{- $inner := .Inner -}}
+{{- $inner = strings.TrimRight "\r\n" $inner -}}
+{{- $lineCount := 0 -}}
+{{- if $inner -}}
+  {{- $lineCount = len (split $inner "\n") -}}
+{{- end -}}
+{{- $collapsible := and (not $expand) (gt $lineCount $trigger) -}}
+{{- $bytes := len $inner -}}
+
+{{- $hlLang := $lang -}}
+{{- if not $hlLang }}{{ $hlLang = "text" }}{{ end -}}
+{{- $highlighted := highlight $inner $hlLang "" -}}
+
+<figure
+  class="z-codeblock{{ if $collapsible }} collapsible{{ if not $expand }} collapsed{{ end }}{{ end }}"
+  style="--collapsed-rows: {{ $collapsedRows }}; --tab-size: {{ $tabSize }};"
+  data-codeblock
+  data-lang="{{ $hlLang }}"
+  {{ with $filename }}data-filename="{{ . }}"{{ end }}
+>
+  <figcaption>
+    {{- if $filename -}}
+      <span class="filename">{{ partial "icon.html" "files" }} {{ $filename }}</span>
+    {{- else -}}
+      <span></span>
+    {{- end -}}
+    {{- with $langDisp -}}
+      <span class="language">{{ . }}</span>
+    {{- end -}}
+    <div class="operations">
+      <button type="button" class="code-wrap-btn" data-code-wrap aria-pressed="{{ cond $wrap "true" "false" }}" title="{{ if $wrap }}切换为横向滚动{{ else }}切换为自动换行{{ end }}">{{ if $wrap }}横向滚动{{ else }}自动换行{{ end }}</button>
+      <button type="button" class="code-copy-btn" data-code-copy title="复制代码">复制</button>
+    </div>
+  </figcaption>
+  <div class="code-body scrollcheck-x{{ if $wrap }} wrap{{ end }}">
+    {{ $highlighted | safeHTML }}
+  </div>
+  {{- if $collapsible -}}
+    <button type="button" class="toggle-btn" data-code-fold aria-expanded="false" aria-label="展开代码块" title="展开代码块">
+      <span class="toggle-icon is-collapsed" aria-hidden="true">{{ partial "icon.html" "chevron-up" }}</span>
+      <span class="toggle-meta">{{ $lineCount }} lines · {{ $bytes }} chars</span>
+    </button>
+  {{- end -}}
+</figure>

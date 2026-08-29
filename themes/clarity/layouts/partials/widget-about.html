@@ -1,0 +1,13 @@
+<section class="blog-widget">
+  <hgroup class="widget-header text-creative">关于</hgroup>
+  <div class="widget-body widget-card">
+    <div class="about-person">
+      {{ with .Site.Params.author.avatar }}
+        <img src="{{ . }}" alt="" width="48" height="48" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      {{ end }}
+      <strong>{{ .Site.Params.author.name }}</strong>
+    </div>
+    <p class="about-sub">{{ .Site.Params.subtitle }}</p>
+    <p class="about-meta">建站于 {{ .Site.Params.timeEstablished }}</p>
+  </div>
+</section>

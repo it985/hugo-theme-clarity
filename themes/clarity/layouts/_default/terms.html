@@ -1,0 +1,11 @@
+{{ define "main" }}
+  <header class="page-banner">
+    <h1 class="text-creative">{{ .Title }}</h1>
+    <p>共 {{ len .Data.Terms }} 个</p>
+  </header>
+  <div class="tag-cloud">
+    {{ range .Data.Terms.ByCount }}
+      <a href="{{ partial "page-href.html" .Page }}">{{ .Page.Title }} <small>({{ .Count }})</small></a>
+    {{ end }}
+  </div>
+{{ end }}

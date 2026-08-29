@@ -1,0 +1,15 @@
+{{- /*
+  Allow only http(s), protocol-relative, absolute site paths, or hash.
+  Reject javascript:/data:/vbscript: etc. Returns empty string if unsafe.
+  Usage: {{ $u := partial "safe-url.html" . }}
+*/ -}}
+{{- $u := . | default "" | string | strings.TrimSpace -}}
+{{- $low := lower $u -}}
+{{- if not $u -}}
+{{- else if or (hasPrefix $low "javascript:") (hasPrefix $low "data:") (hasPrefix $low "vbscript:") (hasPrefix $low "file:") -}}
+{{- else if or (hasPrefix $low "https://") (hasPrefix $low "http://") (hasPrefix $low "//") (hasPrefix $u "/") (hasPrefix $u "#") (hasPrefix $u "./") (hasPrefix $u "../") -}}
+  {{- $u -}}
+{{- else if not (strings.Contains $low ":") -}}
+  {{- /* relative path without scheme */ -}}
+  {{- $u -}}
+{{- end -}}

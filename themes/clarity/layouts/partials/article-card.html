@@ -1,0 +1,34 @@
+{{ $p := .page | default . }}
+{{ $i := int (.idx | default (.index | default 0)) }}
+{{ $lcp := false }}
+{{ if isset . "lcp" }}{{ $lcp = .lcp }}{{ else if eq $i 0 }}{{ $lcp = true }}{{ end }}
+{{ $cats := $p.Params.categories }}
+{{ $color := "" }}
+{{ with $cats }}
+  {{ $c0 := index . 0 }}
+  {{ with index $p.Site.Params.categories $c0 }}{{ $color = . }}{{ end }}
+{{ end }}
+<a class="article-card card upraise" href="{{ partial "page-href.html" $p }}" style="--delay: {{ printf "%.2f" (mul (float $i) 0.05) }}s">
+  {{ with $p.Params.image }}
+    <img class="article-cover" src="{{ . }}" alt="{{ $p.Title }}" width="640" height="360" loading="{{ if $lcp }}eager{{ else }}lazy{{ end }}" decoding="async" referrerpolicy="no-referrer" sizes="(max-width: 720px) 100vw, 280px"{{ if $lcp }} fetchpriority="high"{{ end }}>
+  {{ end }}
+  <article>
+    <h2 class="article-title text-creative">{{ $p.Title }}</h2>
+    {{ with $p.Description }}
+      <p class="article-description">{{ . | truncate 120 }}</p>
+    {{ else }}
+      {{ with $p.Summary }}<p class="article-description">{{ . | plainify | truncate 96 }}</p>{{ end }}
+    {{ end }}
+    <div class="article-info">
+      {{ with $p.Date }}
+        <span>{{ partial "icon.html" "pencil" }} {{ .Format "2006-01-02" }}</span>
+      {{ end }}
+      {{ with $cats }}
+        <span {{ with $color }}style="color:{{ . }}"{{ end }}>{{ index . 0 }}</span>
+      {{ end }}
+      {{ with $p.FuzzyWordCount }}
+        <span class="article-words">{{ partial "icon.html" "pilcrow" }} {{ . }} 字</span>
+      {{ end }}
+    </div>
+  </article>
+</a>

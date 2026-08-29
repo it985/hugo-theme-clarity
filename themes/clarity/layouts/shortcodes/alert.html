@@ -1,0 +1,6 @@
+{{- $type := .Get "type" | default "info" -}}
+{{- $title := .Get "title" | default "" -}}
+<aside class="sc-alert sc-alert-{{ $type }}" role="note">
+  {{- with $title }}<strong class="sc-alert-title">{{ . }}</strong>{{ end }}
+  <div class="sc-alert-body">{{ .Inner | markdownify }}</div>
+</aside>

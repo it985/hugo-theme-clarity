@@ -1,0 +1,6 @@
+{{- $rel := partial "page-href.html" . -}}
+{{- if or (hasPrefix $rel "http://") (hasPrefix $rel "https://") -}}
+  {{- $rel -}}
+{{- else -}}
+  {{- $rel | absURL -}}
+{{- end -}}

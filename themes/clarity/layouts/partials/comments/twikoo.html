@@ -1,0 +1,11 @@
+{{- $cfg := .cfg | default dict -}}
+{{- $js := $cfg.js | default "https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.min.js" -}}
+{{- $el := $cfg.el | default "#tcomment" -}}
+{{- $id := strings.TrimPrefix "#" $el -}}
+<div id="{{ $id }}" class="comment-root" data-comment-provider="twikoo" data-comment-lazy="{{ cond .lazy "true" "false" }}">
+  <p class="comment-loading">评论加载中…</p>
+</div>
+<noscript><p class="comment-fallback">评论需要启用 JavaScript。</p></noscript>
+<script type="application/json" id="comment-config-twikoo">
+{{ dict "envId" $cfg.envId "el" $el "path" (.path | default "") "lang" ($cfg.lang | default "zh-CN") "js" $js "lazy" .lazy | jsonify | safeHTML }}
+</script>

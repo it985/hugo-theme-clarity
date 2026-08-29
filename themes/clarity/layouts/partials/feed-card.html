@@ -1,0 +1,45 @@
+{{- $e := . -}}
+{{- $title := or $e.title $e.sitenick $e.author $e.link "友链" -}}
+{{- $err := $e.error | default "" -}}
+{{- $hasErr := ne $err "" -}}
+{{- $link := partial "safe-url.html" ($e.link | default "") -}}
+{{- $avatar := partial "safe-url.html" ($e.avatar | default "") -}}
+{{- $hasLink := and $link (ne $link "") -}}
+{{- $label := trim (printf "%s %s" ($e.author | default "") ($e.sitenick | default "")) " " | default $title -}}
+{{- if or $hasErr (not $hasLink) -}}
+<span class="feed-card gradient-card is-error"{{ with $err }} data-error="{{ . }}"{{ end }} title="{{ with $err }}{{ . }}{{ else }}{{ $title }}{{ end }}" aria-label="{{ $label }}（不可用）">
+  <span class="avatar">
+    {{ with $avatar }}
+      <img class="round-cobblestone" src="{{ . }}" alt="" loading="lazy" width="40" height="40" decoding="async" referrerpolicy="no-referrer">
+    {{ else }}
+      <span class="avatar-fallback" aria-hidden="true">{{ substr $title 0 1 }}</span>
+    {{ end }}
+  </span>
+  <span class="texts">
+    <span class="author">{{ $e.author | default $title }}</span>
+    {{ with $e.sitenick }}<span class="sitenick">{{ . }}</span>{{ end }}
+  </span>
+</span>
+{{- else -}}
+<a class="feed-card gradient-card"
+   href="{{ $link }}"
+   target="_blank"
+   rel="noopener noreferrer"
+   title="{{ with $e.desc }}{{ . }}{{ else }}{{ $title }}{{ end }}"
+   aria-label="{{ $label }}">
+  <span class="avatar">
+    {{ with $avatar }}
+      <img class="round-cobblestone" src="{{ . }}" alt="" loading="lazy" width="40" height="40" decoding="async" referrerpolicy="no-referrer">
+    {{ else }}
+      <span class="avatar-fallback" aria-hidden="true">{{ substr $title 0 1 }}</span>
+    {{ end }}
+    {{ if not $e.feed }}
+      <span class="no-feed" title="无订阅源" aria-hidden="true">{{ partial "icon.html" "bell-off" }}</span>
+    {{ end }}
+  </span>
+  <span class="texts">
+    <span class="author">{{ $e.author | default $title }}</span>
+    {{ with $e.sitenick }}<span class="sitenick">{{ . }}</span>{{ end }}
+  </span>
+</a>
+{{- end -}}

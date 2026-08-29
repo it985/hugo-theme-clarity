@@ -1,0 +1,41 @@
+{{- /* Right sidebar widgets. Override via front matter: aside: [toc, stats, log, tech, about, comm] */ -}}
+<div class="blog-mask widescreen-only" data-mask-for="blog-aside" hidden></div>
+<aside id="blog-aside" aria-label="侧边信息">
+  {{- $widgets := .Params.aside -}}
+  {{- if not $widgets -}}
+    {{- $tocText := "" -}}
+    {{- if .IsPage -}}{{- $tocText = .TableOfContents | plainify | strings.TrimSpace -}}{{- end -}}
+    {{- $main := .Site.Params.mainSections | default (slice "posts") -}}
+    {{- if and .IsPage (in $main .Section) $tocText -}}
+      {{- $widgets = slice "toc" -}}
+    {{- else if and .IsPage (eq .Layout "link") -}}
+      {{- $widgets = slice "stats" "log" -}}
+    {{- else if and .IsPage (eq .Layout "essay") -}}
+      {{- $widgets = slice "stats" "tech" "log" "comm" -}}
+    {{- else if or (eq .Section "album") (eq .Type "album") -}}
+      {{- $widgets = slice "stats" "log" -}}
+    {{- else if .IsHome -}}
+      {{- $widgets = slice "stats" "tech" "log" "comm" -}}
+    {{- else if .IsPage -}}
+      {{- $widgets = slice "stats" "about" "log" -}}
+    {{- else -}}
+      {{- $widgets = slice "stats" "log" -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- range $widgets -}}
+    {{- if eq . "toc" -}}
+      {{ partial "toc.html" $ }}
+    {{- else if eq . "stats" -}}
+      {{ partialCached "widget-stats.html" $ "widget-stats" }}
+    {{- else if eq . "log" -}}
+      {{ partialCached "widget-log.html" $ "widget-log" }}
+    {{- else if eq . "tech" -}}
+      {{ partialCached "widget-tech.html" $ "widget-tech" }}
+    {{- else if eq . "about" -}}
+      {{ partial "widget-about.html" $ }}
+    {{- else if eq . "comm" -}}
+      {{ partialCached "widget-comm.html" $ "widget-comm" }}
+    {{- end -}}
+  {{- end -}}
+</aside>

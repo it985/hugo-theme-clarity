@@ -1,0 +1,99 @@
+{{ define "main" }}
+  {{- $pages := partial "main-section-pages.html" . -}}
+  {{- $pages = $pages.ByDate.Reverse -}}
+  {{- $allowAsc := false -}}
+  {{- with .Site.Params.home -}}
+    {{- if eq .allowAscending true -}}{{- $allowAsc = true -}}{{- end -}}
+  {{- end -}}
+
+  {{- $items := slice -}}
+  {{- range $pages -}}
+    {{- $cat := "" -}}
+    {{- with .Params.categories }}{{ $cat = index . 0 | string }}{{ end -}}
+    {{- $color := "" -}}
+    {{- with $cat }}
+      {{- with index $.Site.Params.categories . }}{{ $color = . | string }}{{ end -}}
+    {{- end -}}
+    {{- $updated := .Date -}}
+    {{- if not .Lastmod.IsZero }}{{ $updated = .Lastmod }}{{ end -}}
+    {{- $desc := .Description | default (.Summary | plainify) | plainify | truncate 48 -}}
+    {{- $row := dict
+      "title" .Title
+      "href" (partial "page-href.html" .)
+      "date" (.Date.Format "2006-01-02")
+      "dateMs" (.Date.Unix)
+      "words" (int .FuzzyWordCount)
+    -}}
+    {{- /* omit empty / redundant fields to shrink HTML */ -}}
+    {{- with .Params.image }}{{ $row = merge $row (dict "image" (. | string)) }}{{ end -}}
+    {{- with $desc }}{{ $row = merge $row (dict "description" .) }}{{ end -}}
+    {{- with $cat }}{{ $row = merge $row (dict "category" .) }}{{ end -}}
+    {{- with $color }}{{ $row = merge $row (dict "color" .) }}{{ end -}}
+    {{- if ne $updated.Unix .Date.Unix -}}
+      {{- $row = merge $row (dict "updated" ($updated.Format "2006-01-02") "updatedMs" $updated.Unix) -}}
+    {{- else -}}
+      {{- $row = merge $row (dict "updated" (.Date.Format "2006-01-02") "updatedMs" .Date.Unix) -}}
+    {{- end -}}
+    {{- $items = $items | append $row -}}
+  {{- end -}}
+
+  {{- $paginator := .Paginate $pages -}}
+  {{- $perPage := $paginator.PagerSize | default 10 -}}
+
+  <div id="home-root"
+    class="home-root"
+    data-per-page="{{ $perPage }}"
+    data-allow-ascending="{{ if $allowAsc }}true{{ else }}false{{ end }}">
+
+    {{/* JSON payload (not base64) — smaller HTML, faster parse */}}
+    {{- $json := $items | jsonify -}}
+    <script type="application/json" id="home-payload">{{ replace $json "<" "\\u003c" | safeJS }}</script>
+
+    {{/* Always render featured so client pagination can show it on page 1 from /page/N */}}
+    <div id="home-featured"{{ if ne $paginator.PageNumber 1 }} hidden{{ end }}>
+      {{ partial "featured-slide.html" . }}
+    </div>
+
+    <div class="post-list" id="home-post-list">
+      <div class="order-toggle order-toggle--end" id="home-toolbar" hidden>
+        <div class="order-dropdown" data-home-dropdown>
+          <button type="button" class="order-btn" id="home-cat-btn" aria-haspopup="listbox" aria-expanded="false">
+            {{ partial "icon.html" "folder" }}
+            <span class="order-text" id="home-cat-label">全部分类</span>
+          </button>
+          <div class="order-menu" id="home-cat-menu" role="listbox" hidden>
+            <button type="button" role="option" data-cat="" class="active">全部分类</button>
+          </div>
+        </div>
+
+        <span class="order-sort-group">
+          <button type="button" class="order-btn" id="home-dir-btn" aria-label="切换排序方向" title="切换排序方向" hidden>
+            {{ partial "icon.html" "sort-desc" }}
+          </button>
+          <button type="button" class="order-btn" id="home-order-btn" aria-label="切换排序字段">
+            <span class="order-text" id="home-order-label">创建日期</span>
+          </button>
+        </span>
+      </div>
+
+      {{- $featuredOn := true -}}
+      {{- with .Site.Params.featured -}}
+        {{- if isset . "enable" }}{{ $featuredOn = .enable }}{{ end -}}
+      {{- end -}}
+      {{- $featuredOwnsLcp := and $featuredOn (eq $paginator.PageNumber 1) -}}
+      <div id="home-list-mount" class="proper-height">
+        {{- range $i, $p := $paginator.Pages -}}
+          {{- $cardLcp := and (eq $i 0) (not $featuredOwnsLcp) -}}
+          {{ partial "article-card.html" (dict "page" $p "idx" $i "lcp" $cardLcp) }}
+        {{- end -}}
+      </div>
+
+      <div id="home-pagination-mount">
+        {{ partial "pagination.html" $paginator }}
+      </div>
+    </div>
+  </div>
+
+  {{ $homeJS := resources.Get "js/home.js" | minify | fingerprint }}
+  <script src="{{ $homeJS.RelPermalink }}" defer integrity="{{ $homeJS.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ end }}

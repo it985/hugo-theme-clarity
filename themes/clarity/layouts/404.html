@@ -1,0 +1,24 @@
+{{ define "main" }}
+<header class="page-banner">
+  <h1 class="text-creative">404</h1>
+  <p>页面不存在，或链接已失效。</p>
+</header>
+<div class="post-list" style="margin:1rem">
+  <a class="article-card card upraise" href="{{ partial "href.html" "/" }}" style="display:block;padding:1rem">
+    <article>
+      <h2 class="article-title text-creative">返回首页</h2>
+      <p class="article-description">看看最近的文章，或使用侧栏搜索。</p>
+    </article>
+  </a>
+  <a class="article-card card upraise" href="{{ partial "href.html" "/archive" }}" style="display:block;padding:1rem">
+    <article>
+      <h2 class="article-title text-creative">浏览归档</h2>
+    </article>
+  </a>
+  <a class="article-card card upraise" href="{{ partial "href.html" "/tags" }}" style="display:block;padding:1rem">
+    <article>
+      <h2 class="article-title text-creative">浏览标签</h2>
+    </article>
+  </a>
+</div>
+{{ end }}

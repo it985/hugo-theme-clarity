@@ -1,0 +1,42 @@
+{{- $images := .images | default slice -}}
+{{- $class := .class | default "media-grid" -}}
+{{- $lightbox := true -}}
+{{- if isset . "lightbox" -}}{{- $lightbox = .lightbox -}}{{- end -}}
+{{- if gt (len $images) 0 -}}
+  {{- $count := 0 -}}
+  {{- $norm := slice -}}
+  {{- range $images -}}
+    {{- $src := "" -}}
+    {{- $caption := "" -}}
+    {{- $alt := "" -}}
+    {{- if reflect.IsMap . -}}
+      {{- $src = partial "safe-url.html" (.src | default (.url | default (.link | default ""))) -}}
+      {{- $caption = .caption | default (.title | default "") -}}
+      {{- $alt = .alt | default $caption -}}
+    {{- else -}}
+      {{- $src = partial "safe-url.html" (printf "%s" .) -}}
+    {{- end -}}
+    {{- if $src -}}
+      {{- $norm = $norm | append (dict "src" $src "caption" $caption "alt" $alt) -}}
+      {{- $count = add $count 1 -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt $count 0 -}}
+    {{- $cols := 1 -}}
+    {{- if ge $count 3 -}}{{- $cols = 3 -}}{{- else if eq $count 2 -}}{{- $cols = 2 -}}{{- end -}}
+    <div class="{{ $class }} media-count-{{ $cols }}" style="--media-count: {{ $count }}">
+      {{- range $norm -}}
+        <figure class="media-item">
+          {{- if $lightbox -}}
+            <button type="button" class="media-thumb" data-lightbox-src="{{ .src }}" data-lightbox-caption="{{ .caption }}" aria-label="{{ with .alt }}{{ . }}{{ else }}查看图片{{ end }}">
+              <img src="{{ .src }}" alt="{{ .alt }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            </button>
+          {{- else -}}
+            <img src="{{ .src }}" alt="{{ .alt }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          {{- end -}}
+          {{- with .caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
+        </figure>
+      {{- end -}}
+    </div>
+  {{- end -}}
+{{- end -}}

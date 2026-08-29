@@ -1,0 +1,5 @@
+{{- with .Site.Params.umami -}}
+  {{- if and .src .id -}}
+<script defer src="{{ .src }}" data-website-id="{{ .id }}"{{ with .host }} data-host-url="{{ . }}"{{ end }}></script>
+  {{- end -}}
+{{- end -}}

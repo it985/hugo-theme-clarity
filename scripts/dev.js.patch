@@ -1,0 +1,34 @@
+﻿--- a/scripts/dev.js
++++ b/scripts/dev.js
+@@ -15,9 +15,6 @@
+   ...process.env,
+   HUGO_CACHEDIR: process.env.HUGO_CACHEDIR || path.join(root, ".hugo_cache"),
+   CLEAN_PORT: process.env.CLEAN_PORT || "1314",
+-  CLEAN_HOST: process.env.CLEAN_HOST || "127.0.0.1",
+-  CLEAN_ROOT: path.join(root, "public"),
++  CLEAN_HOST: process.env.CLEAN_HOST || "127.0.0.1",
++  CLEAN_ROOT: path.join(root, "public"),
+ };
+ 
+ const kids = [];
+@@ -25,7 +22,6 @@
+   stdio: "inherit",
+-  shell: true,
++  shell: false,
+ });
+ 
+ check.on("exit", (code) => {
+@@ -35,7 +31,6 @@
+   stdio: "inherit",
+-  shell: true,
++  shell: false,
+ });
+ kids.push(hugoWatch);
+ 
+@@ -46,7 +41,6 @@
+   stdio: "inherit",
+-  shell: true,
++  shell: false,
+ });
+ kids.push(server);
+ 

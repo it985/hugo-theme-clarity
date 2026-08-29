@@ -1,0 +1,9 @@
+{{- /*
+  页脚 / </body> 前代码注入
+  - params.inject.footer：全站
+  - .Params.injectFooter：当前页追加
+  值可为 string 或 string 数组。
+*/ -}}
+{{- $inject := .Site.Params.inject | default dict -}}
+{{- with $inject.footer }}{{ partial "inject-render.html" . }}{{ end -}}
+{{- with .Params.injectFooter }}{{ partial "inject-render.html" . }}{{ end -}}

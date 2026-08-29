@@ -1,0 +1,11 @@
+name = "Clarity"
+license = "MIT"
+licenselink = "https://opensource.org/licenses/MIT"
+description = "Hugo port of the Clarity Nuxt blog theme with matched visual style, Pagefind search, multi-comment providers, and friend links."
+homepage = "https://blog.study996.cn/"
+tags = ["blog", "responsive", "dark", "chinese", "pagefind"]
+features = ["posts", "tags", "archive", "toc", "dark-mode", "search", "comments", "friends", "shortcodes"]
+min_version = "0.158.0"
+
+[author]
+  name = "port from L33Z22L11/blog-v3"

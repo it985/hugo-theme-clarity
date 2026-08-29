@@ -1,0 +1,10 @@
+﻿// Clarity theme (core shell — page bodies load content-page.css)
+@import "variable";
+@import "color";
+@import "font";
+@import "main";
+@import "reusable";
+@import "animation";
+@import "components";
+// search: deferred via baseof
+// friends / comments / featured / essay-album / article / codeblock / shortcodes / archive: on-demand

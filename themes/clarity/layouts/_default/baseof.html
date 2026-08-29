@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7f8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121316">
+  {{/* strict-origin-when-cross-origin：兼顾隐私与评论/统计接口 */}}
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="author" content="{{ with .Site.Params.author }}{{ .name }}{{ with .email }}, {{ . }}{{ end }}{{ end }}">
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}{{ end }}">
+  {{- $is404 := or (eq .Title "404") (strings.Contains .RelPermalink "404") -}}
+  {{ if or .Draft .Params.noindex $is404 }}<meta name="robots" content="noindex, nofollow">{{ else }}<meta name="robots" content="index, follow">{{ end }}
+  {{- $canon := "" -}}
+  {{- if and .Permalink (not $is404) -}}
+    {{- /* Home: Paginate(mainSections) first so later .Paginate reuses the same set (and page/N canonical is correct). */ -}}
+    {{- if eq .Kind "home" -}}
+      {{- $homePages := partial "main-section-pages.html" . -}}
+      {{- $homePag := .Paginate ($homePages.ByDate.Reverse) -}}
+      {{- if gt $homePag.PageNumber 1 -}}
+        {{- $canon = partial "href.html" $homePag.URL | absURL -}}
+      {{- else -}}
+        {{- $canon = partial "page-permalink.html" . -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $canon = partial "page-permalink.html" . -}}
+    {{- end -}}
+    <link rel="canonical" href="{{ $canon }}">
+  {{- end }}
+  <meta property="og:site_name" content="{{ .Site.Title }}">
+  <meta property="og:locale" content="{{ replace .Site.Language.Locale "-" "_" }}">
+  <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+  {{ with $canon }}<meta property="og:url" content="{{ . }}">{{ end }}
+  {{ with .Params.image }}
+    {{ $img := . }}
+    {{ if or (hasPrefix $img "http://") (hasPrefix $img "https://") }}
+      <meta property="og:image" content="{{ $img }}">
+      <meta name="twitter:image" content="{{ $img }}">
+    {{ else }}
+      <meta property="og:image" content="{{ $img | absURL }}">
+      <meta name="twitter:image" content="{{ $img | absURL }}">
+    {{ end }}
+  {{ else }}
+    {{ with .Site.Params.author.avatar }}
+      <meta property="og:image" content="{{ . }}">
+      <meta name="twitter:image" content="{{ . }}">
+    {{ end }}
+  {{ end }}
+  <meta name="twitter:card" content="{{ if .Params.image }}summary_large_image{{ else }}summary{{ end }}">
+  <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta name="twitter:description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  <title>{{ if .IsHome }}{{ .Site.Title }} | {{ .Site.Params.subtitle }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+  <link rel="icon" href="{{ .Site.Params.favicon }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "index.xml" | absURL }}">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ "sitemap.xml" | absURL }}">
+
+  {{- $needMath := partial "needs-math.html" . -}}
+  {{- $needChroma := partial "needs-chroma.html" . -}}
+  {{- $needSerif := or .IsPage (eq .Kind "taxonomy") (eq .Kind "term") -}}
+  {{- $needComments := partial "comments/enabled.html" . -}}
+  {{- $commentsConfigured := false -}}
+  {{- if $needComments -}}{{- $commentsConfigured = partial "comments/configured.html" . -}}{{- end -}}
+
+  {{- /* LCP image preload (featured / post cover) */ -}}
+  {{ partial "lcp-preload.html" . }}
+
+  {{- /* Media host hints (avatar / cover / favicon) */ -}}
+  {{- $hintHosts := slice -}}
+  {{- range slice (.Site.Params.favicon | default "") (.Site.Params.author.avatar | default "") (.Params.image | default "") -}}
+    {{- $raw := . | string -}}
+    {{- if or (hasPrefix $raw "http://") (hasPrefix $raw "https://") -}}
+      {{- with urls.Parse $raw -}}
+        {{- if .Host -}}
+          {{- $origin := printf "%s://%s" .Scheme .Host -}}
+          {{- if not (in $hintHosts $origin) -}}
+            {{- $hintHosts = $hintHosts | append $origin -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $hintHosts -}}
+    <link rel="preconnect" href="{{ . }}" crossorigin>
+    <link rel="dns-prefetch" href="{{ . }}">
+  {{- end -}}
+
+  {{- /* Web fonts: params.fonts.mode = system | balanced | full */ -}}
+  {{ partial "fonts.html" . }}
+
+  {{- if $needMath -}}
+    <link rel="preconnect" href="https://cdnjs.snrat.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdnjs.snrat.com">
+    <link rel="stylesheet" href="https://cdnjs.snrat.com/ajax/libs/KaTeX/0.16.44/katex.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.snrat.com/ajax/libs/KaTeX/0.16.44/katex.min.css"></noscript>
+  {{- end -}}
+
+  {{- if and $needComments $commentsConfigured -}}
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  {{- end -}}
+
+  {{ $opts := dict "targetPath" "css/clarity.css" "outputStyle" "compressed" "enableSourceMap" false }}
+  {{ with resources.Get "scss/clarity.scss" }}
+    {{ with . | toCSS $opts | minify | fingerprint }}
+      <link rel="preload" href="{{ .RelPermalink }}" as="style" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+      <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+    {{ end }}
+  {{ end }}
+
+  {{- /* Home featured CSS: inline to avoid extra render-blocking request / critical-path chain */ -}}
+  {{- if .IsHome -}}
+    {{- with resources.Get "scss/featured-page.scss" -}}
+      {{- with . | toCSS (dict "targetPath" "css/featured-inline.css" "outputStyle" "compressed" "enableSourceMap" false) | minify -}}
+  <style id="featured-critical">{{ .Content | safeCSS }}</style>
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* Article body / shortcodes / codeblock chrome — not needed on home shell */ -}}
+  {{- $needContentCSS := or .IsPage (eq .Kind "taxonomy") (eq .Kind "term") -}}
+  {{- if $needContentCSS -}}
+    {{- with resources.Get "scss/content-page.scss" -}}
+      {{- with . | toCSS (dict "targetPath" "css/content-page.css" "outputStyle" "compressed" "enableSourceMap" false) | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" >
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* Search modal CSS: non-critical, defer */ -}}
+  {{- with resources.Get "scss/search-page.scss" -}}
+    {{- with . | toCSS (dict "targetPath" "css/search.css" "outputStyle" "compressed" "enableSourceMap" false) | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></noscript>
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* Page-specific CSS */ -}}
+  {{- $extraCSS := slice -}}
+  {{- if eq .Layout "link" -}}{{- $extraCSS = $extraCSS | append (dict "src" "scss/friends-page.scss" "out" "css/friends.css") -}}{{- end -}}
+  {{- if or (eq .Section "archive") (eq .Type "archive") (eq .Layout "archive") -}}{{- $extraCSS = $extraCSS | append (dict "src" "scss/archive-page.scss" "out" "css/archive.css") -}}{{- end -}}
+  {{- if or (eq .Layout "essay") (eq .Section "album") (eq .Type "album") -}}{{- $extraCSS = $extraCSS | append (dict "src" "scss/essay-album-page.scss" "out" "css/essay-album.css") -}}{{- end -}}
+  {{- if and $needComments $commentsConfigured -}}{{- $extraCSS = $extraCSS | append (dict "src" "scss/comments-page.scss" "out" "css/comments.css") -}}{{- end -}}
+  {{- range $sheet := $extraCSS -}}
+    {{- with resources.Get $sheet.src -}}
+      {{- with . | toCSS (dict "targetPath" $sheet.out "outputStyle" "compressed" "enableSourceMap" false) | minify | fingerprint -}}
+      <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $needChroma -}}
+    {{ with resources.Get "css/chroma.css" }}
+      {{ with . | minify | fingerprint }}
+        <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+      {{ end }}
+    {{ end }}
+  {{- end -}}
+  <script>
+    (function () {
+      try {
+        document.documentElement.classList.add('js');
+        var p = localStorage.getItem('clarity-color-mode') || 'system';
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = p === 'dark' || (p === 'system' && dark);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.classList.toggle('light', !isDark);
+      } catch (e) {}
+    })();
+  </script>
+  {{ partial "analytics.html" . }}
+  {{ partial "inject-head.html" . }}
+</head>
+<body data-pagefind-base="{{ "pagefind/" | relURL }}" data-base-url="{{ "/" | absURL }}" data-search-index="{{ "search-index.json" | relURL }}" data-trailing-slash="{{ if eq .Site.Params.trailingSlash true }}true{{ else }}false{{ end }}">
+  {{- if ne .Site.Params.trailingSlash true -}}
+  <script>
+    (function () {
+      try {
+        var p = location.pathname;
+        if (p.length > 1 && p.endsWith("/")) {
+          history.replaceState(null, "", p.replace(/\/+$/, "") + location.search + location.hash);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  {{- end -}}
+  <a class="skip-to-content" href="#main-content">跳到内容</a>
+  <div id="blog-root">
+    <div data-pagefind-ignore="all">{{ partial "sidebar.html" . }}</div>
+    <div id="content">
+      <main id="main-content" tabindex="-1">
+        {{ block "main" . }}{{ end }}
+        {{ partial "footer.html" . }}
+      </main>
+      <div data-pagefind-ignore="all">{{ partial "aside.html" . }}</div>
+    </div>
+  </div>
+  <div data-pagefind-ignore="all">{{ partial "search-modal.html" . }}</div>
+  <div data-pagefind-ignore="all">{{ partial "panel.html" . }}
+  {{ partial "lightbox.html" . }}</div>
+  {{ $js := resources.Get "js/main.js" | minify | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{- if $needChroma -}}
+    {{ with resources.Get "js/codeblock.js" }}
+      {{ with . | minify | fingerprint }}
+        <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer crossorigin="anonymous"></script>
+      {{ end }}
+    {{ end }}
+  {{- end -}}
+  {{- if $needMath -}}
+    <script src="https://cdnjs.snrat.com/ajax/libs/KaTeX/0.16.44/katex.min.js" defer></script>
+    <script src="https://cdnjs.snrat.com/ajax/libs/KaTeX/0.16.44/contrib/auto-render.min.js" defer></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof renderMathInElement !== 'function') return;
+        renderMathInElement(document.getElementById('main-content') || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      });
+    </script>
+  {{- end -}}
+  {{ partial "inject-footer.html" . }}
+</body>
+</html>

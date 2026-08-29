@@ -1,0 +1,271 @@
+baseURL = "https://blog.study996.cn/"
+locale = "zh-cn"  # Hugo >= 0.158; replaces languageCode
+title = "浮生半刻"
+theme = "clarity"
+defaultContentLanguage = "zh-cn"
+enableRobotsTXT = true
+enableEmoji = true
+hasCJKLanguage = true
+summaryLength = 120
+
+[pagination]
+  pagerSize = 10
+
+[params]
+  subtitle = "永远相信美好的事情即将发生"
+  description = "技术博客，编程分享，摄影写真，生活随笔"
+  timeZone = "Asia/Shanghai"
+  timeEstablished = "2019-07-19"
+  favicon = "https://file.tryrun.top/blog/favicon.ico"
+  mainSections = ["posts"]
+
+  # URL 尾部斜杠：false = /link、/archives/id（推荐，贴近原 Nuxt）；true = /link/、/archives/id/
+  trailingSlash = false
+
+  # 首页列表（分类筛选 + 创建/更新日期排序，对齐原 Nuxt）
+
+  # 字体加载（影响 Lighthouse 最大）
+  # mode: system = 无远程字体（分最高）| balanced = 仅标题抖音字体（默认）| full = Inter+ 抖音 + 宋体 + 等宽
+  [params.fonts]
+    mode = "balanced"
+    # 也可单项覆盖：inter/douyin/serif/mono = true/false
+
+  [params.home]
+    # 首页列表正序开关（原 Nuxt 默认 false；与归档页 params.archive.allowAscending 独立）
+    allowAscending = false
+
+
+  # 归档页（样式对齐原 Nuxt Clarity）
+  [params.archive]
+    birthYear = 2000   # 年份旁「N 岁」= 文章年份 - birthYear
+    allowAscending = true
+
+  # 公式：全局开启 KaTeX 可设 math = true；或仅文章 front matter math: true
+  # math = false
+
+  # 可选：Umami 统计（填 src + id 后生效）
+  # [params.umami]
+  #   src = "https://umami.study996.cn/script.js"
+  #   id = "edc97a9c-bcba-4df0-9afa-f4bb99c8265b"
+
+  # 代码注入（仅填可信 HTML/JS/CSS；支持字符串或字符串数组）
+  # head=全局 </head> 前；contentHead=内容页；footer=</body> 前
+  # contentHeadMode: page | post
+  # 单页 front matter: injectHead / injectFooter
+  # 兼容：params.customHead
+  # [params.inject]
+  #   contentHeadMode = "page"
+  #   head = "<!-- 全局 head，如站点验证 -->"
+  #   contentHead = "<!-- 仅内容页 head -->"
+  #   footer = "<!-- 页脚脚本 -->"
+
+
+  # 文章页 description 打字机（一个字一个字出现）
+  # speed = 每字毫秒数（越小越快）；单页可覆盖：typewriter=false / typewriterSpeed=50
+
+  # 代码块（复制 / 自动换行 / 超长折叠）
+  # fence: ```js {filename="app.js" wrap=true expand=true}
+  [params.codeblock]
+    triggerRows = 32
+    collapsedRows = 16
+    tabSize = 3
+  [params.typewriter]
+    enable = true
+    speed = 36
+    startDelay = 280
+    cursor = true
+  # 精选文章（首页轮播）
+  # front matter: recommend = 10 或 featured = true（数字越大越靠前）
+  [params.featured]
+    enable = true
+    title = "精选文章"
+    tip = "按住 Shift 横向滚动"
+    showTitle = true
+    max = 12
+    requireImage = true
+  # 说说
+  [params.essay]
+    max = 30
+
+  # 相册
+  [params.album]
+    enable = true
+    columns = 3          # 瀑布流列数 1-4（小屏自动减少）
+    initial = 6          # 列表首屏 SSR
+    batchSize = 9        # 列表下滚每批
+    photoColumns = 3     # 详情页列数
+    photoInitial = 4     # 详情首屏图片（其余下滚加载）
+    photoBatchSize = 6   # 详情下滚每批
+
+  [params.author]
+    name = "半山灯"
+    avatar = "https://file.tryrun.top/blog/logo.png"
+    email = "2071916845@qq.com"
+    homepage = "https://www.study996.cn/"
+
+  [params.header]
+    showTitle = true
+    # emojiTail = ["📄", "🐙", "📝", "💡"]
+
+
+  # 右侧栏「技术信息」
+  [params.tech]
+    title = "技术信息"
+    showDomain = true
+    [[params.tech.items]]
+      label = "主题"
+      value = "Clarity (Hugo)"
+    [[params.tech.items]]
+      label = "生成器"
+      value = "Hugo Extended"
+    [[params.tech.items]]
+      label = "搜索"
+      value = "Pagefind"
+    [[params.tech.items]]
+      label = "图片存储"
+      value = "对象存储 / CDN"
+    [[params.tech.items]]
+      label = "软件协议"
+      value = "MIT"
+
+  # 右侧栏「社区」
+  [params.commGroup]
+    title = "博客/技术社区"
+    name = "纸网接入点"
+    qq = "169994096"
+    desc = "技术交流 · 摸鱼吹水"
+
+
+  # 左侧栏主导航（icon 名见 README §3.13 / themes/clarity/layouts/partials/icon.html）
+  [[params.nav]]
+    title = ""
+    [[params.nav.items]]
+      icon = "files"
+      text = "文章"
+      url = "/"
+    [[params.nav.items]]
+      icon = "pen"
+      text = "说说"
+      url = "/essay"
+    [[params.nav.items]]
+      icon = "images"
+      text = "相册"
+      url = "/album"
+    [[params.nav.items]]
+      icon = "link"
+      text = "友链"
+      url = "/link"
+    [[params.nav.items]]
+      icon = "archive"
+      text = "归档"
+      url = "/archive"
+    [[params.nav.items]]
+      icon = "tags"
+      text = "标签"
+      url = "/tags"
+    [[params.nav.items]]
+      icon = "user"
+      text = "关于"
+      url = "/about"
+
+  # 页脚导航 / 版权 / 备案：请编辑 data/footer.toml（支持 HTML 版权、分组链接、协议）
+  # 兼容旧写法 params.footerNav + params.copyright，但 data/footer 优先
+  # 单页可 front matter: hideFooter = true 或 footerHtml = "<p>...</p>"
+
+  # 左侧栏底部图标条（同样用 icon 名，见 §3.13）
+  [[params.iconNav]]
+    icon = "home"
+    text = "个人主页"
+    url = "https://www.study996.cn/"
+  [[params.iconNav]]
+    icon = "github"
+    text = "GitHub"
+    url = "https://github.com/it985"
+  [[params.iconNav]]
+    icon = "rss"
+    text = "RSS"
+    url = "/index.xml"
+
+  # 分类色需在浅色背景下达到约 AA 对比（避免 Lighthouse 对比度失败）
+  [params.categories]
+    "技术" = "#0076c8"
+    "开发" = "#4b4bcc"
+    "安全" = "#c45a18"
+    "杂谈" = "#1a8a7a"
+    "生活" = "#c43d3d"
+    "未分类" = "#5c5c5c"
+    "项目&分享&教程" = "#0076c8"
+    "日常&生活" = "#c43d3d"
+    "精美壁纸" = "#8a3fbf"
+    "公告" = "#a35f00"
+
+  # 评论：twikoo | waline | artalk | valine
+  # enable=true 后：说说/相册/友链/文章按 on* 开关显示评论区；凭证未填时显示配置提示
+  # 单页 front matter: comments = true|false
+  [params.comments]
+    enable = false
+    provider = "twikoo"
+    lazy = true
+    title = "评论区"
+    onPost = true
+    onPage = false
+    onLink = true
+    onEssay = true
+    onAlbum = true
+    # pathMode = "rel"  # rel | permalink | pathname
+
+    [params.comments.twikoo]
+      envId = ""
+      lang = "zh-CN"
+      # js = "https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.min.js"
+
+    [params.comments.waline]
+      serverURL = ""
+      lang = "zh-CN"
+      dark = "html.dark"
+
+    [params.comments.artalk]
+      server = ""
+      site = "浮生半刻"
+      darkMode = "auto"
+
+    [params.comments.valine]
+      appId = ""
+      appKey = ""
+      placeholder = "说点什么…"
+      avatar = "mp"
+      pageSize = 10
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    style = "catppuccin-mocha"
+    lineNos = false
+    noClasses = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+    ordered = false
+
+[outputs]
+  home = ["HTML", "RSS", "SearchIndex"]
+
+[outputFormats.SearchIndex]
+  mediaType = "application/json"
+  baseName = "search-index"
+  isPlainText = true
+  notAlternative = true
+
+[sitemap]
+  changefreq = "weekly"
+  filename = "sitemap.xml"
+  priority = 0.5
+
+# 生产构建：npm run build  或  .\scripts\build.ps1
+# 上线检查：baseURL / trailingSlash=false / 评论按需 enable / 部署完整 public/（含 pagefind 与 _redirects）

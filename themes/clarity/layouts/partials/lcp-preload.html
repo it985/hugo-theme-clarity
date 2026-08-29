@@ -1,0 +1,41 @@
+{{- $lcp := "" -}}
+{{- if .IsHome -}}
+  {{- $fcfg := site.Params.featured | default dict -}}
+  {{- $fen := true -}}
+  {{- if isset $fcfg "enable" }}{{ $fen = $fcfg.enable }}{{ end -}}
+  {{- if $fen -}}
+    {{- $pages := partial "main-section-pages.html" . -}}
+    {{- $requireImage := true -}}
+    {{- if isset $fcfg "requireImage" }}{{ $requireImage = $fcfg.requireImage }}{{ end -}}
+    {{- $bestW := -1 -}}
+    {{- $bestD := int 0 -}}
+    {{- range $pages -}}
+      {{- $ok := false -}}{{- $weight := 0 -}}
+      {{- if isset .Params "recommend" -}}
+        {{- $r := .Params.recommend -}}
+        {{- if ne $r false -}}
+          {{- $ok = true -}}
+          {{- if eq $r true -}}{{- $weight = 1 -}}
+          {{- else -}}{{- $weight = int (or (strings.TrimSpace (printf "%v" $r)) "1") -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if and (not $ok) .Params.featured }}{{ $ok = true }}{{ $weight = 1 }}{{ end -}}
+      {{- if and $ok $requireImage (not .Params.image) }}{{ $ok = false }}{{ end -}}
+      {{- if and $ok .Params.image -}}
+        {{- $d := .Date.Unix -}}
+        {{- if or (gt $weight $bestW) (and (eq $weight $bestW) (gt $d $bestD)) -}}
+          {{- $bestW = $weight -}}{{- $bestD = $d -}}{{- $lcp = .Params.image | string -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if and .IsPage .Params.image -}}
+  {{- $lcp = .Params.image | string -}}
+{{- end -}}
+{{- with $lcp -}}
+  {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
+<link rel="preload" as="image" href="{{ . }}" fetchpriority="high">
+  {{- else -}}
+<link rel="preload" as="image" href="{{ . | absURL }}" fetchpriority="high">
+  {{- end -}}
+{{- end -}}

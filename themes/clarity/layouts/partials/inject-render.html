@@ -1,0 +1,14 @@
+{{- /*
+  Render inject snippets.
+  Accepts string or []string; trims empty items; outputs via safeHTML.
+*/ -}}
+{{- $v := . -}}
+{{- if reflect.IsSlice $v -}}
+  {{- range $v -}}
+    {{- $s := strings.TrimSpace (printf "%s" .) -}}
+    {{- if $s }}{{ $s | safeHTML }}{{ end -}}
+  {{- end -}}
+{{- else if not (reflect.IsMap $v) -}}
+  {{- $s := strings.TrimSpace (printf "%s" $v) -}}
+  {{- if $s }}{{ $s | safeHTML }}{{ end -}}
+{{- end -}}

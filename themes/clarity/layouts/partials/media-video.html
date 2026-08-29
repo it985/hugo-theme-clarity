@@ -1,0 +1,46 @@
+{{- /*
+  Context: video map with type/id/src/poster
+*/ -}}
+{{- $v := . -}}
+{{- if $v -}}
+  {{- $type := lower ($v.type | default "raw") -}}
+  {{- $idRaw := $v.id | default ($v.src | default "") -}}
+  {{- $id := partial "safe-url.html" $idRaw -}}
+  {{- /* bilibili ids like BV... are not URLs; allow bare BV/av tokens */ -}}
+  {{- if and (not $id) $idRaw -}}
+    {{- $tok := strings.TrimSpace (printf "%s" $idRaw) -}}
+    {{- if or (hasPrefix $tok "BV") (hasPrefix $tok "bv") (hasPrefix $tok "av") (hasPrefix $tok "AV") -}}
+      {{- $id = $tok -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $poster := partial "safe-url.html" ($v.poster | default "") -}}
+  {{- if $id -}}
+    <div class="media-video">
+      {{- if or (eq $type "raw") (eq $type "") (strings.HasSuffix $id ".mp4") (strings.HasSuffix $id ".webm") (strings.HasSuffix $id ".ogg") -}}
+        <video controls preload="metadata" playsinline{{ with $poster }} poster="{{ . }}"{{ end }}>
+          <source src="{{ $id }}">
+        </video>
+      {{- else if eq $type "bilibili" -}}
+        {{- $bvid := $id -}}
+        {{- /* extract BVxxxx from full URLs if needed */ -}}
+        {{- if findRE "BV[0-9A-Za-z]+" $id -}}
+          {{- $bvid = index (findRE "BV[0-9A-Za-z]+" $id) 0 -}}
+        {{- end -}}
+        <div class="media-video-frame">
+          <iframe
+            src="https://player.bilibili.com/player.html?bvid={{ $bvid }}&high_quality=1&danmaku=0"
+            title="bilibili video {{ $bvid }}"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer"
+            sandbox="allow-scripts allow-same-origin allow-presentation"
+          ></iframe>
+        </div>
+      {{- else -}}
+        <div class="media-video-frame">
+          <iframe src="{{ $id }}" title="embedded video" loading="lazy" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
+        </div>
+      {{- end -}}
+    </div>
+  {{- end -}}
+{{- end -}}

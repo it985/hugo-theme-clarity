@@ -1,0 +1,5 @@
+{{- $title := .Get "title" | default "展开" -}}
+<details class="sc-folding">
+  <summary>{{ $title }}</summary>
+  <div class="sc-folding-body">{{ .Inner | markdownify }}</div>
+</details>

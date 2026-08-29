@@ -1,0 +1,26 @@
+{{- /*
+  Hugo alias / pagination page-1 redirects.
+  Strip trailing slash to match params.trailingSlash = false.
+*/ -}}
+{{- $dest := .Permalink -}}
+{{- if ne site.Params.trailingSlash true -}}
+  {{- $base := site.BaseURL -}}
+  {{- if and (strings.HasSuffix $dest "/") (ne $dest $base) -}}
+    {{- $dest = strings.TrimSuffix "/" $dest -}}
+  {{- end -}}
+{{- end -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ $dest }}</title>
+  <link rel="canonical" href="{{ $dest }}">
+  <meta http-equiv="refresh" content="0; url={{ $dest }}">
+  <style>html{font-family:system-ui,sans-serif;padding:2rem}</style>
+</head>
+<body>
+  <p><a href="{{ $dest }}">Redirecting…</a></p>
+  <script>location.replace({{ $dest | jsonify | safeJS }});</script>
+</body>
+</html>

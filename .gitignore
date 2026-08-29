@@ -1,0 +1,31 @@
+# build / deps
+public/
+resources/
+node_modules/
+.hugo_cache/
+.hugo_build.lock
+
+# logs & local junk
+*.log
+scripts/*.log
+scripts/*.txt
+scripts/_*.py
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# temp agent/test artifacts
+scripts/_test-*
+scripts/_*.out.json
+clean-server.*.log
+hugo-server.*.log
+
+# CI-downloaded Hugo binary
+.tools/
+
+# one-off agent scratch
+scripts/_tmp*

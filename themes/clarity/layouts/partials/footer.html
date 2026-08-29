@@ -1,0 +1,110 @@
+{{- /*
+  Customizable site footer.
+  Config priority:
+    1) data/footer.toml|yaml|json  (hugo.Data.footer)
+    2) params.footer.*
+    3) legacy params.footerNav + params.copyright
+*/ -}}
+{{- $data := hugo.Data.footer | default dict -}}
+{{- $param := .Site.Params.footer | default dict -}}
+{{- $enabled := true -}}
+{{- if isset $data "enable" -}}{{- $enabled = $data.enable -}}{{- end -}}
+{{- if isset $param "enable" -}}{{- $enabled = $param.enable -}}{{- end -}}
+{{- if .Params.hideFooter -}}{{- $enabled = false -}}{{- end -}}
+
+{{- if $enabled -}}
+  {{- $nav := $data.nav | default $param.nav | default .Site.Params.footerNav | default slice -}}
+  {{- $copyrightRaw := "" -}}
+  {{- with $data.copyright }}{{ $copyrightRaw = . }}{{ end -}}
+  {{- if not $copyrightRaw -}}{{- with $param.copyright }}{{ $copyrightRaw = . }}{{ end -}}{{- end -}}
+  {{- if not $copyrightRaw -}}{{- with .Site.Params.copyright.html }}{{ $copyrightRaw = . }}{{ end -}}{{- end -}}
+  {{- if not $copyrightRaw -}}
+    {{- $copyrightRaw = printf "© %s %s" (now.Format "2006") (.Site.Params.author.name | default .Site.Title) -}}
+  {{- end -}}
+  {{- $copyrightRaw = replace $copyrightRaw "{year}" (now.Format "2006") -}}
+  {{- $copyrightRaw = replace $copyrightRaw "{author}" (.Site.Params.author.name | default "") -}}
+  {{- $copyrightRaw = replace $copyrightRaw "{title}" .Site.Title -}}
+
+  {{- $lic := dict -}}
+  {{- with $data.license }}{{ $lic = . }}{{ end -}}
+  {{- if not $lic -}}{{- with $param.license }}{{ $lic = . }}{{ end -}}{{- end -}}
+  {{- $licEnable := false -}}
+  {{- if $lic -}}
+    {{- if isset $lic "enable" -}}{{- $licEnable = $lic.enable -}}
+    {{- else -}}{{- $licEnable = true -}}{{- end -}}
+  {{- else if .Site.Params.copyright -}}
+    {{- /* legacy: show license line when abbr present */ -}}
+    {{- with .Site.Params.copyright.abbr }}{{ $licEnable = true }}{{ $lic = $.Site.Params.copyright }}{{ end -}}
+  {{- end -}}
+
+  {{- $extras := $data.extras | default $param.extras | default slice -}}
+
+  <footer class="blog-footer" data-pagefind-ignore="all">
+    {{- if $nav -}}
+      <nav class="footer-nav" aria-label="页脚">
+        {{- range $nav -}}
+          {{- $items := .items | default slice -}}
+          {{- if $items -}}
+            <div class="footer-nav-group">
+              {{- with .title -}}
+                <hgroup class="text-creative">{{ . }}</hgroup>
+              {{- end -}}
+              <menu>
+                {{- range $items -}}
+                  {{- $text := .text | default .name | default "" -}}
+                  {{- $rawUrl := .url | default .href | default "" | string -}}
+                  {{- if and $text $rawUrl -}}
+                    {{- $url := partial "href.html" $rawUrl -}}
+                    {{- if $url -}}
+                    {{- $ext := false -}}
+                    {{- $low := lower $rawUrl -}}
+                    {{- if or (hasPrefix $low "http://") (hasPrefix $low "https://") (hasPrefix $low "//") -}}
+                      {{- $ext = true -}}
+                    {{- end -}}
+                    {{- if eq (.newtab | default $ext) true -}}{{- $ext = true -}}{{- end -}}
+                    {{- if eq .newtab false -}}{{- $ext = false -}}{{- end -}}
+                    <li>
+                      <a href="{{ $url }}"{{ with .title }} title="{{ . }}"{{ else }}{{ with $text }} title="{{ . }}"{{ end }}{{ end }}{{ if $ext }} target="_blank" rel="noopener noreferrer"{{ end }}>
+                        {{- with .icon }}{{ partial "icon.html" . }}{{ end -}}
+                        <span class="nav-text">{{ $text }}</span>
+                      </a>
+                    </li>
+                    {{- end -}}
+                  {{- end -}}
+                {{- end -}}
+              </menu>
+            </div>
+          {{- end -}}
+        {{- end -}}
+      </nav>
+    {{- end -}}
+
+    {{- with $copyrightRaw -}}
+      <p class="footer-copyright">{{ . | safeHTML }}</p>
+    {{- end -}}
+
+    {{- if $licEnable -}}
+      {{- $abbr := index $lic "abbr" | default "" -}}
+      {{- $name := index $lic "name" | default "" -}}
+      {{- $lurl := partial "safe-url.html" (index $lic "url" | default "") -}}
+      {{- if or $abbr $name -}}
+        <p class="footer-license">
+          {{- if $lurl -}}
+            <a href="{{ $lurl }}" target="_blank" rel="noopener noreferrer license">{{ with $abbr }}{{ . }}{{ end }}{{ if and $abbr $name }} · {{ end }}{{ with $name }}{{ . }}{{ end }}</a>
+          {{- else -}}
+            <span>{{ with $abbr }}{{ . }}{{ end }}{{ if and $abbr $name }} · {{ end }}{{ with $name }}{{ . }}{{ end }}</span>
+          {{- end -}}
+        </p>
+      {{- end -}}
+    {{- end -}}
+
+    {{- range $extras -}}
+      {{- if . }}<div class="footer-extra">{{ . | safeHTML }}</div>{{ end -}}
+    {{- end -}}
+
+    {{- /* page-level extra HTML */ -}}
+    {{- with .Params.footerHtml -}}
+      <div class="footer-extra">{{ . | safeHTML }}</div>
+    {{- end -}}
+  </footer>
+{{- end -}}

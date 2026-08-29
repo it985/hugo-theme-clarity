@@ -1,0 +1,17 @@
+﻿{{- /*
+  Whether this page needs chroma / codeblock assets.
+  Prefer detecting rendered highlight or z-codeblock markup in .Content.
+*/ -}}
+{{- $need := false -}}
+{{- if and .Content (or .IsPage (eq .Kind "home")) -}}
+  {{- if findRE `(?i)(class=["']?chroma["']?|data-codeblock|z-codeblock)` .Content 1 -}}
+    {{- $need = true -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Section lists rarely embed full fences; still allow single pages */ -}}
+{{- if and (not $need) .IsPage .RawContent -}}
+  {{- if findRE "```" .RawContent 1 -}}
+    {{- $need = true -}}
+  {{- end -}}
+{{- end -}}
+{{- return $need -}}

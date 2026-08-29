@@ -1,0 +1,21 @@
+{{- /*
+  Normalize a URL string for href.
+  Rejects dangerous schemes (javascript/data/vbscript/file).
+*/ -}}
+{{- $u := . | default "" | string | strings.TrimSpace -}}
+{{- $low := lower $u -}}
+{{- if or (hasPrefix $low "javascript:") (hasPrefix $low "data:") (hasPrefix $low "vbscript:") (hasPrefix $low "file:") -}}
+{{- else if or (hasPrefix $u "http://") (hasPrefix $u "https://") (hasPrefix $u "mailto:") (hasPrefix $u "//") (hasPrefix $u "#") -}}
+  {{- $u -}}
+{{- else if $u -}}
+  {{- $u = $u | relURL -}}
+  {{- if ne site.Params.trailingSlash true -}}
+    {{- if strings.HasSuffix $u ".html" -}}
+      {{- $u = strings.TrimSuffix ".html" $u -}}
+    {{- end -}}
+    {{- if and (ne $u "/") (ne $u "") (strings.HasSuffix $u "/") -}}
+      {{- $u = strings.TrimSuffix "/" $u -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $u -}}
+{{- end -}}

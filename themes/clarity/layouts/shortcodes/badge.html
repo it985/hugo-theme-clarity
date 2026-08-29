@@ -1,0 +1,4 @@
+{{- $text := .Get "text" | default "badge" -}}
+{{- with .Inner -}}{{- $text = (. | plainify | strings.TrimSpace) | default $text -}}{{- end -}}
+{{- $color := .Get "color" | default "" -}}
+<span class="sc-badge"{{ with $color }} style="--sc-badge:{{ . }}"{{ end }}>{{ $text }}</span>

@@ -1,0 +1,18 @@
+{{- /* Provider credentials present? */ -}}
+{{- $c := .Site.Params.comments | default dict -}}
+{{- $ok := false -}}
+{{- $provider := lower ($c.provider | default "") -}}
+{{- if eq $provider "twikoo" -}}
+  {{- with $c.twikoo -}}{{- if strings.TrimSpace (.envId | default "") -}}{{- $ok = true -}}{{- end -}}{{- end -}}
+{{- else if eq $provider "waline" -}}
+  {{- with $c.waline -}}{{- if strings.TrimSpace (.serverURL | default "") -}}{{- $ok = true -}}{{- end -}}{{- end -}}
+{{- else if eq $provider "artalk" -}}
+  {{- with $c.artalk -}}
+    {{- if and (strings.TrimSpace (.server | default "")) (strings.TrimSpace (.site | default "")) -}}{{- $ok = true -}}{{- end -}}
+  {{- end -}}
+{{- else if eq $provider "valine" -}}
+  {{- with $c.valine -}}
+    {{- if and (strings.TrimSpace (.appId | default "")) (strings.TrimSpace (.appKey | default "")) -}}{{- $ok = true -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $ok -}}

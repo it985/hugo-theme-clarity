@@ -1,0 +1,75 @@
+{{ define "main" }}
+  {{ $data := hugo.Data.friends | default dict }}
+  {{ $groups := $data.groups | default slice }}
+  {{ $my := $data.my }}
+  {{ $shuffle := $data.randomInGroup | default false }}
+
+  {{/* Count only displayable groups/entries: has link and no error */}}
+  {{ $visible := 0 }}
+  {{ $groupCount := 0 }}
+  {{ range $groups }}
+    {{ $gVisible := 0 }}
+    {{ range .entries }}
+      {{ if and .link (not .error) }}
+        {{ $visible = add $visible 1 }}
+        {{ $gVisible = add $gVisible 1 }}
+      {{ end }}
+    {{ end }}
+    {{ if gt $gVisible 0 }}{{ $groupCount = add $groupCount 1 }}{{ end }}
+  {{ end }}
+
+  <header class="page-banner">
+    <h1 class="text-creative">{{ .Title }}</h1>
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    <p class="link-count">共 {{ $groupCount }} 组 · {{ $visible }} 个站点</p>
+  </header>
+
+  {{ range $gi, $g := $groups }}
+    {{ $entries := slice }}
+    {{ range $g.entries }}
+      {{ if and .link (not .error) }}{{ $entries = $entries | append . }}{{ end }}
+    {{ end }}
+    {{ if gt (len $entries) 0 }}
+      <section class="feed-group" data-feed-group{{ if $shuffle }} data-shuffle{{ end }}>
+        <h2 class="feed-title"{{ if $shuffle }} tabindex="0" role="button" aria-label="随机排序：{{ $g.name }}"{{ end }}>{{ $g.name }}</h2>
+        {{ with $g.desc }}<p class="feed-desc">{{ . }}</p>{{ end }}
+        <ul class="feed-list">
+          {{ range $ei, $e := $entries }}
+            <li style="--delay: {{ mul (add $ei 1) 0.03 }}s">
+              {{ partial "feed-card.html" $e }}
+            </li>
+          {{ end }}
+        </ul>
+      </section>
+    {{ end }}
+  {{ end }}
+
+  {{ with $my }}
+  <section class="link-apply card">
+    <h2 class="text-creative">我的博客信息</h2>
+    <div class="my-feed-row">
+      {{ partial "feed-card.html" . }}
+      <div class="my-feed-meta">
+        {{ with .author }}<p><strong>博主</strong> {{ . }}</p>{{ end }}
+        {{ with .sitenick }}<p><strong>昵称</strong> {{ . }}</p>{{ end }}
+        {{ with .title }}<p><strong>标题</strong> {{ . }}</p>{{ end }}
+        {{ with .desc }}<p><strong>介绍</strong> {{ . }}</p>{{ end }}
+        {{ with .link }}<p><strong>网址</strong> <a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ . }}</a></p>{{ end }}
+        {{ with .avatar }}<p><strong>头像</strong> <a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ . }}</a></p>{{ end }}
+        {{ with .feed }}<p><strong>订阅</strong> <a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ . }}</a></p>{{ end }}
+        {{ with .date }}<p><strong>建站</strong> {{ . }}</p>{{ end }}
+        {{ with .archs }}{{ if gt (len .) 0 }}<p><strong>技术栈</strong> {{ delimit . " · " }}</p>{{ end }}{{ end }}
+        {{ with .comment }}<p><strong>备注</strong> {{ . }}</p>{{ end }}
+      </div>
+    </div>
+  </section>
+  {{ end }}
+
+  {{ with .Content }}
+    <section class="link-apply article">
+      {{ . }}
+    </section>
+  {{ end }}
+
+  {{ partial "comments.html" . }}
+{{ end }}

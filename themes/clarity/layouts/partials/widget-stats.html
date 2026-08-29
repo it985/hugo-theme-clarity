@@ -1,0 +1,27 @@
+{{- $pages := partial "main-section-pages.html" . -}}
+{{- $words := 0 -}}
+{{- range $pages -}}{{- $words = add $words .FuzzyWordCount -}}{{- end -}}
+{{- $established := .Site.Params.timeEstablished | default "2019-07-19" -}}
+<section class="blog-widget">
+  <hgroup class="widget-header text-creative">博客统计</hgroup>
+  <div class="widget-body widget-card">
+    <dl class="stat-list">
+      <div>
+        <dt>文章</dt>
+        <dd>{{ len $pages }} 篇</dd>
+      </div>
+      <div>
+        <dt>总字数</dt>
+        <dd>{{ $words }} 字</dd>
+      </div>
+      <div>
+        <dt>建站</dt>
+        <dd><time datetime="{{ $established }}">{{ $established }}</time></dd>
+      </div>
+      <div>
+        <dt>构建于</dt>
+        <dd><time datetime="{{ now.Format "2006-01-02T15:04:05Z07:00" }}">{{ now.Format "2006-01-02" }}</time></dd>
+      </div>
+    </dl>
+  </div>
+</section>

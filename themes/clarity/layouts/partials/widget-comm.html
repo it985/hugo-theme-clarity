@@ -1,0 +1,19 @@
+{{- $comm := .Site.Params.commGroup | default dict -}}
+{{- $name := $comm.name | default "" -}}
+{{- $qq := $comm.qq | default "" -}}
+{{- if or $name $qq -}}
+<section class="blog-widget widget-comm">
+  <hgroup class="widget-header text-creative">{{ $comm.title | default "博客/技术社区" }}</hgroup>
+  <div class="widget-body widget-card">
+    {{- with $name -}}
+      <div class="comm-title text-creative">{{ . }}</div>
+    {{- end -}}
+    {{- with $qq -}}
+      <p class="comm-qq">QQ {{ . }}</p>
+    {{- end -}}
+    {{- with $comm.desc -}}
+      <p class="comm-desc">{{ . }}</p>
+    {{- end -}}
+  </div>
+</section>
+{{- end -}}

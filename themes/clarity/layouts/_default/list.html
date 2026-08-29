@@ -1,0 +1,13 @@
+{{ define "main" }}
+  <header class="page-banner">
+    <h1 class="text-creative">{{ .Title }}</h1>
+    {{ with .Params.description }}<p>{{ . }}</p>{{ end }}
+  </header>
+  <div class="post-list">
+    {{ $paginator := .Paginate (.Pages.ByDate.Reverse) }}
+    {{ range $i, $p := $paginator.Pages }}
+      {{ partial "article-card.html" (dict "page" $p "idx" $i) }}
+    {{ end }}
+  </div>
+  {{ partial "pagination.html" $paginator }}
+{{ end }}

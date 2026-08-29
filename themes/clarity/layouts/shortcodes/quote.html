@@ -1,0 +1,5 @@
+{{- $author := .Get "author" | default "" -}}
+<blockquote class="sc-quote">
+  <div>{{ .Inner | markdownify }}</div>
+  {{- with $author }}<footer>— {{ . }}</footer>{{ end }}
+</blockquote>

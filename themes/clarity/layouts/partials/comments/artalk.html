@@ -1,0 +1,13 @@
+{{- $cfg := .cfg | default dict -}}
+{{- $js := $cfg.js | default "https://cdn.jsdelivr.net/npm/artalk@2/dist/Artalk.js" -}}
+{{- $css := $cfg.css | default "https://cdn.jsdelivr.net/npm/artalk@2/dist/Artalk.css" -}}
+{{- $el := $cfg.el | default "#tcomment" -}}
+{{- $id := strings.TrimPrefix "#" $el -}}
+<link rel="stylesheet" href="{{ $css }}" media="print" onload="this.media='all'">
+<div id="{{ $id }}" class="comment-root" data-comment-provider="artalk" data-comment-lazy="{{ cond .lazy "true" "false" }}">
+  <p class="comment-loading">评论加载中…</p>
+</div>
+<noscript><p class="comment-fallback">评论需要启用 JavaScript。</p></noscript>
+<script type="application/json" id="comment-config-artalk">
+{{ dict "server" $cfg.server "site" $cfg.site "el" $el "pageKey" (.path | default "") "pageTitle" (.page.Title | default "") "darkMode" ($cfg.darkMode | default "auto") "js" $js "lazy" .lazy | jsonify | safeHTML }}
+</script>

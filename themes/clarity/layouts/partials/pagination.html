@@ -1,0 +1,17 @@
+{{ if gt .TotalPages 1 }}
+<nav class="pagination" aria-label="分页">
+  {{ if .HasPrev }}
+    <a href="{{ partial "href.html" .Prev.URL }}" aria-label="上一页">‹</a>
+  {{ end }}
+  {{ range .Pagers }}
+    {{ if eq .PageNumber $.PageNumber }}
+      <span class="active" aria-current="page">{{ .PageNumber }}</span>
+    {{ else }}
+      <a href="{{ partial "href.html" .URL }}">{{ .PageNumber }}</a>
+    {{ end }}
+  {{ end }}
+  {{ if .HasNext }}
+    <a href="{{ partial "href.html" .Next.URL }}" aria-label="下一页">›</a>
+  {{ end }}
+</nav>
+{{ end }}

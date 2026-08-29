@@ -1,0 +1,72 @@
+{{ define "main" }}
+  <header class="page-banner">
+    <h1 class="text-creative">{{ .Title }}</h1>
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  </header>
+
+  {{- $cfg := .Site.Params.essay | default dict -}}
+  {{- $max := int ($cfg.max | default 30) -}}
+  {{- $talks := hugo.Data.talks | default slice -}}
+  {{- /* newest first */ -}}
+  {{- $sorted := sort $talks "date" "desc" -}}
+  {{- if gt $max 0 -}}
+    {{- $sorted = first $max $sorted -}}
+  {{- end -}}
+
+  <div class="talk-list" data-pagefind-ignore="all">
+    {{- if eq (len $sorted) 0 -}}
+      <p class="talk-empty">还没有说说。编辑 <code>data/talks.json</code> 添加内容。</p>
+    {{- else -}}
+      {{- range $i, $talk := $sorted -}}
+        <article class="talk-item card" style="--delay: {{ mul $i 0.04 }}s">
+          <div class="talk-meta">
+            {{ with $.Site.Params.author.avatar }}
+              <img class="avatar" src="{{ . }}" alt="{{ $.Site.Params.author.name }}" width="48" height="48" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            {{ end }}
+            <div class="info">
+              <div class="nick">
+                <span>{{ $.Site.Params.author.name }}</span>
+                <span class="verified" title="博主" aria-label="博主">{{ partial "icon.html" "badge-check" }}</span>
+              </div>
+              <div class="date">
+                {{ with $talk.date }}{{ . }}{{ end }}
+              </div>
+            </div>
+          </div>
+
+          <div class="talk-content">
+            {{ with $talk.text }}
+              <div class="text">{{ . | safeHTML }}</div>
+            {{ end }}
+            {{ partial "media-images.html" (dict "images" ($talk.images | default slice) "class" "talk-images" "lightbox" true) }}
+            {{ with $talk.video }}
+              {{ partial "media-video.html" . }}
+            {{ end }}
+          </div>
+
+          <div class="talk-bottom">
+            <div class="tags">
+              {{ range $talk.tags }}
+                <span class="tag">{{ partial "icon.html" "tag" }}<span>{{ . }}</span></span>
+              {{ end }}
+              {{ with $talk.location }}
+                <a class="location" href="https://www.bing.com/maps?q={{ urlquery . }}" target="_blank" rel="noopener noreferrer">
+                  {{ partial "icon.html" "map-pin" }}<span>{{ . }}</span>
+                </a>
+              {{ end }}
+            </div>
+          </div>
+        </article>
+      {{- end -}}
+      <div class="talk-footer">
+        <p>仅显示最近 {{ len $sorted }} 条记录（最多 {{ $max }} 条）</p>
+      </div>
+    {{- end -}}
+  </div>
+
+  {{ with .Content }}
+    <section class="article talk-page-note">{{ . }}</section>
+  {{ end }}
+
+  {{ partial "comments.html" . }}
+{{ end }}

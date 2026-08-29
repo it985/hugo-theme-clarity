@@ -1,0 +1,26 @@
+{{- $tech := .Site.Params.tech | default dict -}}
+{{- $title := $tech.title | default "技术信息" -}}
+{{- $items := $tech.items | default slice -}}
+{{- $host := urls.Parse .Site.BaseURL -}}
+{{- $showDomain := true -}}
+{{- if isset $tech "showDomain" -}}{{- $showDomain = $tech.showDomain -}}{{- end -}}
+<section class="blog-widget">
+  <hgroup class="widget-header text-creative">{{ $title }}</hgroup>
+  <div class="widget-body widget-card">
+    <dl class="stat-list">
+      {{- if gt (len $items) 0 -}}
+        {{- range $items }}
+          <div><dt>{{ .label }}</dt><dd>{{ .value }}</dd></div>
+        {{- end }}
+      {{- else -}}
+        <div><dt>主题</dt><dd>Clarity (Hugo)</dd></div>
+        <div><dt>生成器</dt><dd>Hugo</dd></div>
+        <div><dt>搜索</dt><dd>Pagefind</dd></div>
+      {{- end -}}
+      <div><dt>文章许可</dt><dd>{{ .Site.Params.copyright.abbr | default "CC BY-NC-SA 4.0" }}</dd></div>
+      {{- if $showDomain -}}
+        <div><dt>规范域名</dt><dd>{{ with $host.Host }}{{ . }}{{ else }}localhost{{ end }}</dd></div>
+      {{- end -}}
+    </dl>
+  </div>
+</section>

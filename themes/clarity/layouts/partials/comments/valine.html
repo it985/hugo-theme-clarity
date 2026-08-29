@@ -1,0 +1,14 @@
+{{- $cfg := .cfg | default dict -}}
+{{- $js := $cfg.js | default "https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js" -}}
+{{- $avjs := $cfg.avJs | default "https://cdn.jsdelivr.net/npm/leancloud-storage@4/dist/av-min.js" -}}
+{{- $el := $cfg.el | default "#tcomment" -}}
+{{- $id := strings.TrimPrefix "#" $el -}}
+{{- $recordIP := false -}}{{ if isset $cfg "recordIP" }}{{ $recordIP = $cfg.recordIP }}{{ end -}}
+{{- $enableQQ := false -}}{{ if isset $cfg "enableQQ" }}{{ $enableQQ = $cfg.enableQQ }}{{ end -}}
+<div id="{{ $id }}" class="comment-root" data-comment-provider="valine" data-comment-lazy="{{ cond .lazy "true" "false" }}">
+  <p class="comment-loading">评论加载中…</p>
+</div>
+<noscript><p class="comment-fallback">评论需要启用 JavaScript。</p></noscript>
+<script type="application/json" id="comment-config-valine">
+{{ dict "appId" $cfg.appId "appKey" $cfg.appKey "el" $el "path" (.path | default "") "placeholder" ($cfg.placeholder | default "说点什么…") "avatar" ($cfg.avatar | default "mp") "pageSize" ($cfg.pageSize | default 10) "recordIP" $recordIP "enableQQ" $enableQQ "serverURLs" ($cfg.serverURLs | default "") "js" $js "avJs" $avjs "lazy" .lazy | jsonify | safeHTML }}
+</script>

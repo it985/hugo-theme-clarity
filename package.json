@@ -1,0 +1,27 @@
+{
+  "name": "hugo-clarity",
+  "private": true,
+  "scripts": {
+    "clean": "node -e \"try{require('fs').rmSync('public',{recursive:true,force:true})}catch(e){}\"",
+    "hugo": "node scripts/run-hugo.js --minify",
+    "pagefind": "pagefind --site public --glob \"**/archives/**/*.html\"",
+    "redirects": "node scripts/gen-redirects.js",
+    "build": "npm run clean && npm run check && npm run hugo && npm run pagefind && npm run redirects",
+    "index": "npm run pagefind",
+    "dev": "node scripts/dev.js",
+    "serve": "node scripts/clean-server.js",
+    "preview": "npm run build && node scripts/clean-server.js",
+    "dev:hugo-server": "node scripts/run-hugo.js server -D --bind 127.0.0.1 --port 1314",
+    "normalize:posts": "node scripts/normalize-posts.js",
+    "check": "node scripts/check-content.js",
+    "new:post": "node -e \"console.log('用法：hugo new posts/你的id.md')\"",
+    "ensure-hugo": "node scripts/ensure-hugo.js",
+    "build:ci": "node scripts/build-ci.js"
+  },
+  "devDependencies": {
+    "pagefind": "^1.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
